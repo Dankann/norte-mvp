@@ -40,9 +40,7 @@ function ItemConvite({ convite, mostrarLink }: { convite: ConviteResposta; mostr
         </div>
         <SeloStatus tom={status.tom}>{status.rotulo}</SeloStatus>
       </div>
-      {mostrarLink && convite.status === 'PENDENTE' && (
-        <LinkConvite token={convite.token} email={convite.email} />
-      )}
+      {mostrarLink && convite.status === 'PENDENTE' && <LinkConvite token={convite.token} />}
     </li>
   );
 }

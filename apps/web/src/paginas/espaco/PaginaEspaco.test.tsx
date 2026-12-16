@@ -150,9 +150,7 @@ describe('tela do espaço', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Convidar' }));
 
-    const link = (await screen.findByLabelText(
-      'Link do convite para bruno@norte.example',
-    )) as HTMLInputElement;
+    const link = (await screen.findByLabelText('Link do convite')) as HTMLInputElement;
     expect(link.value).toBe(new URL('/convite/tok-123', window.location.href).toString());
     expect(screen.getByText('Pendente')).toBeTruthy();
     const envio = fetch.mock.calls.find(([, init]) => init?.method === 'POST');

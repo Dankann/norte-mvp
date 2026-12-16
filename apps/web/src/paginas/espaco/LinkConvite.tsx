@@ -8,8 +8,10 @@ type EstadoCopia = 'ocioso' | 'copiado' | 'falhou';
 /**
  * Link absoluto para `/convite/:token`. O `useHref` respeita o roteador em uso: no modo
  * demonstração ele devolve `#/convite/...`, e o endereço continua válido em qualquer subcaminho.
+ * O rótulo fica sem o e-mail: há um só convite pendente por vez, e um e-mail longo não quebra
+ * linha em 360 px.
  */
-export function LinkConvite({ token, email }: { token: string; email: string }) {
+export function LinkConvite({ token }: { token: string }) {
   const caminho = useHref(`/convite/${encodeURIComponent(token)}`);
   const link = new URL(caminho, window.location.href).toString();
   const [copia, setCopia] = useState<EstadoCopia>('ocioso');
@@ -26,7 +28,7 @@ export function LinkConvite({ token, email }: { token: string; email: string }) 
   return (
     <div className="mt-3 space-y-2">
       <Campo
-        rotulo={`Link do convite para ${email}`}
+        rotulo="Link do convite"
         readOnly
         value={link}
         onFocus={(evento) => evento.target.select()}
