@@ -1,2 +1,28 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-marca: #2f5bea;
+  --color-entrada: #12b886;
+  --color-entrada-texto: #087f5b;
+  --color-atencao: #f0a202;
+  --color-saida: #e5484d;
+  --color-saida-texto: #c92a2a;
+  --color-investimento: #7c4dff;
+  --color-fundo: #f8fafc;
+  --color-cartao: #ffffff;
+
+  --radius-cartao: 12px;
+}
+
+@layer base {
+  body {
+    @apply bg-fundo font-sans text-slate-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-marca;
+  }
+}
