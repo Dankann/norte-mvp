@@ -451,7 +451,7 @@ A sessão que escreveu esta metade foi interrompida duas vezes: o código ficou 
 
 ## Etapa 5, segunda metade
 
-Em andamento. Código das rotas de espaço, convites, privacidade, administração e do agendador escrito e compilando; testes dos services e aceite por HTTP ainda por fazer.
+Em andamento. Código das rotas de espaço, convites, exclusão de conta, privacidade, administração e do agendador escrito, com testes Jest de cada service (api: 197 testes passando). Falta o aceite por HTTP, que depende do Docker.
 
 ## Pendências para as próximas etapas
 
