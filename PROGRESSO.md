@@ -7,12 +7,194 @@
 | 1. Esqueleto do monorepo | Concluída, commit `ae28979` |
 | 2. `packages/domain` | Concluída, commit `2bcc9b8` |
 | 3. `packages/fixtures` | Concluída, commit `0dd3619` |
-| 4. Base da API | Concluída, commit `ad74d8b`. `npm run db:reset` fica para o usuário rodar no terminal |
-| 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e `e6f0824`. Ver "Aceites com banco pendentes" |
-| 6. Base do frontend | Código concluído, aceite com banco pendente. Commits `0a5fd15` e `428d84b`. Ver "Aceites com banco pendentes" da etapa 6 |
-| 7. Telas | Commitada. Telas prioritárias em `b8b23fa`, `d6d1c98` e `2349951`; demais telas de `c131a46` a `b308e27`. O fluxo "conectar a quarta instituição da Camila" no modo completo fica pendente por falta de banco; no modo demonstração ele foi conferido na etapa 8 |
-| 8. Modo demonstração | Concluída. Commits `8629fd6`, `5b50f3e`, `e30736f`, `bbbeee1`, `396a11a`, `7f5c586` e o deste registro |
-| 9. Fechamento | Não iniciada |
+| 4. Base da API | Concluída, commit `ad74d8b`, com aceite no banco. O `npm run db:reset` fica para o usuário rodar no terminal |
+| 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e `e6f0824` |
+| 6. Base do frontend | Código concluído, aceite com banco pendente. Commits `0a5fd15` e `428d84b` |
+| 7. Telas | Concluída no código, aceite com banco pendente. Telas prioritárias em `b8b23fa`, `d6d1c98` e `2349951`. Demais telas em `c131a46`, `5147934`, `a721ccd`, `85ed6df`, `8eb513a`, `5270155`, `d7386ec` e `b308e27` |
+| 8. Modo demonstração | Concluída. Commits `8629fd6`, `5b50f3e`, `e30736f`, `bbbeee1`, `396a11a`, `7f5c586` e `cb6b27d` |
+| 9. Fechamento | Concluída. Commits `57dc97b` (README), `36c0472` (workflow), `073989a` (formatação do README) e o deste registro |
+
+Os aceites com banco das etapas 5, 6 e 7 dependem do Docker e estão reunidos na seção "Aceites com banco pendentes".
+
+## Aceites com banco pendentes
+
+O Docker Desktop não respondeu nas etapas 5, 6, 7, 8 e 9 (`docker info` sem resposta em 15 s, e `docker ps` parado na etapa 5). Por instrução, o agente não iniciou o Docker nem mexeu nos contêineres `financas-*`. O código dessas etapas está commitado e testado sem banco. Ficou sem prova com PostgreSQL real tudo o que depende de consulta, transação, chave estrangeira ou ordenação do banco.
+
+### O que foi conferido com banco
+
+Só na etapa 4, com o contêiner `norte-mvp-db-1` e a 5433 do host:
+
+- `npm run db:up`, `npm run db:migrate` (migração `20261216000000_inicial`) e `npm run db:seed`, duas vezes, com as mesmas contagens por espaço.
+- Alertas gravados pelo seed: Camila 3, Rodrigo e Letícia 4, Marcos 1, todos não lidos.
+- API compilada na porta 3100: login dos cinco usuários, `GET /me` de cada um com o papel certo, 401 sem token, 400 com corpo inválido, cadastro com e-mail em minúsculas e 409 no e-mail repetido, `/api/docs` com 200.
+- `AlertaService.recalcular` duas vezes por espaço, sem duplicar alerta nem mudar `lido`.
+
+O `npm run db:reset` não foi rodado, porque o Prisma recusa `migrate reset` vindo de um agente sem consentimento explícito do usuário.
+
+### O que substitui parcialmente a conferência
+
+- Contrato entre a API real e os handlers do modo demonstração. `apps/api/src/testes/contrato.spec.ts` sobe a aplicação Nest de verdade (módulos, guards, pipe, filtro, services e JWT) sobre HTTP, com repositories em memória carregados pela carga de `@norte/fixtures`. `apps/web/src/mocks/contrato.test.ts` roda os handlers do navegador com os mesmos 11 cenários e 243 passos. Os dois lados batem com o mesmo `respostas.json`.
+- Suíte de fumaça da API em memória, com os valores das personas.
+- `packages/fixtures`: 88 testes que conferem, com as funções do domínio, o resumo, o comprometido, os envelopes e os alertas de cada persona em todos os dias de 2027 e 2028 e em dias de borda.
+- Os 25 testes de regra dos handlers e os testes de tela com `fetch` simulado.
+
+Isso prova as regras e o formato das respostas. Não prova as consultas do Prisma, o `where` por espaço no SQL, as transações e os rollbacks, as chaves estrangeiras, a colação e a ordem do PostgreSQL, a conversão de `Decimal` e `date` na leitura real, nem o agendador.
+
+### Pendente por etapa
+
+Etapa 5:
+
+1. `db:up`, `db:migrate` e `db:seed` depois das mudanças da etapa (sem mudança de schema).
+2. `GET /resumo` e `GET /comprometido` por persona. Camila: consolidado 3625000, por instituição Solário 1030000, Timbira 65000 e Cumeeira 2530000, por tipo corrente 295000, poupança 800000 e investimento 2530000, comprometido 170150 (fatura 96000, parcelas 35000 e 18990, recorrências 3990, 2190, 12990 e 990), livre 124850. Rodrigo e Letícia: 1087000, 163520 e 423480. Marcos: 143030, 200010 e -56980.
+3. `GET /envelopes` (Camila 73600 e 92; Rodrigo 131460 e 109) e `GET /alertas` (3, 4 e 1).
+4. O exercício por HTTP de todas as rotas: conexão da Carteira Trocado pela Camila (201 e resumo diferente), duas sincronizações sem duplicar, renovação, revogação (contas somem, conexão `REVOGADA`, resumo volta), terceira conexão do Marcos (403 `LIMITE_PLANO`), Rodrigo revogando conexão da Letícia (403), recurso de outro espaço (404), administrador em rota financeira e usuário comum em `/admin` (403), convite da Camila aceito por um e-mail novo, remoção do segundo titular, exportação JSON e CSV, auditoria, rotas de admin e `DELETE /me`.
+
+Etapa 6:
+
+5. Login pelo modo completo com um usuário de demonstração, pela tela e por `POST /auth/login`, e a página autenticada com os dados do seed.
+6. Conferência visual da área logada com dados reais em 360 px e em 1280 px (o layout já foi visto nas duas larguras com respostas fixas).
+7. Login do administrador indo para `/admin`, sem acesso às rotas financeiras.
+
+Etapa 7:
+
+8. Fluxo "conectar a quarta instituição da Camila e ver o painel mudar" no modo completo: entrar como Camila, conectar a Carteira Trocado pela tela, ver o consolidado e o livre mudarem e rodar `npm run db:seed` de novo. No modo demonstração o fluxo foi conferido na etapa 8 (R$ 36.250,00 para R$ 36.495,80 de consolidado e R$ 1.248,50 para R$ 1.494,30 de livre).
+9. Extrato com as transações reais, filtros e reclassificação gravando `categoria_manual`.
+10. Envelopes da Camila (92%) e do Rodrigo (109%): percentuais da API, criar, alterar e excluir.
+11. Convite do Rodrigo e da Camila, link aberto em outra sessão, aceite com cadastro e com conta existente, e remoção do segundo titular.
+12. Revogação, exportação real em JSON e CSV, trilha de auditoria e exclusão de conta.
+13. Administração com o usuário admin: métricas, usuários, plano, instituições, categorias e regras.
+
+### Comandos para rodar com o Docker de pé
+
+Na raiz do repositório, no terminal do usuário. Os dois `.env` precisam existir, copiados dos `.env.example`, com `JWT_SECRET` definido em `apps/api/.env`.
+
+```text
+npm run db:up
+npm run db:migrate
+npm run db:reset
+npm run build
+npm run start -w @norte/api
+```
+
+Em outro terminal, a conferência dos valores do item 2 (os do item 3 ficam para o Swagger), a partir dos usuários e senhas de `@norte/fixtures`:
+
+```text
+node --input-type=module -e "import { USUARIOS } from '@norte/fixtures'; const base = 'http://localhost:3100/api/v1'; for (const u of USUARIOS.filter((x) => x.chave !== 'admin')) { const entrar = await fetch(base + '/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: u.email, senha: u.senhaDemonstracao }) }); const { token } = await entrar.json(); const h = { authorization: 'Bearer ' + token }; const r = await (await fetch(base + '/resumo', { headers: h })).json(); const c = await (await fetch(base + '/comprometido', { headers: h })).json(); console.log(u.chave, r.saldoConsolidadoCentavos, c.totalCentavos, r.livreParaGastarCentavos); }"
+```
+
+Os itens 5 a 13 se conferem pela tela, seguindo o roteiro do `README.md`, com `npm run dev` e depois `npm run db:reset` para devolver o banco ao estado inicial. O item 4 pode ser feito pelo Swagger em `http://localhost:3100/api/docs`.
+
+## Definições que faltaram
+
+Nenhuma travou uma etapa. Onde foi preciso escolher, a escolha está registrada aqui e no código. Numeradas para facilitar a revisão.
+
+Contratos e regras de negócio:
+
+1. Item de `/comprometido` sem nome da conta. `standards.md` define o item como `{ descricao, data, valorCentavos, contaId }` e também diz que toda resposta traz o apelido da conta. O contrato seguiu o formato literal, e a tela cruza `contaId` com `GET /contas`. Se a conta não aparecer, a tela mostra "Conta não encontrada".
+2. Semântica de `q` em `GET /transacoes`. A busca ignora só a caixa, o que o Prisma reproduz com `mode: 'insensitive'`. Ignorar acentos pediria a extensão `unaccent` do PostgreSQL.
+3. Métricas do administrador. `usuarios` conta todas as linhas de `usuario`, inclusive o administrador. `conexoesPorInstituicao` conta todas as conexões, de qualquer status, e lista todas as instituições do catálogo, com zero quando não há conexão. A taxa de categorização usa as transações de todos os espaços.
+4. Revogar uma conexão já revogada responde 409 `CONFLITO`.
+5. Convites. Aceite sem token de quem já tem conta responde 409. Aceite por quem já é membro do espaço do convite (o titular convidando o próprio e-mail) responde 409, porque a tabela da R3 levaria a apagar o próprio espaço. A criação do convite não recusa o e-mail de um membro, porque a R3 não tem essa linha.
+6. O titular que remove a si mesmo responde 409. A rota remove só o segundo titular.
+7. Normalização de e-mail. O e-mail é gravado e comparado em minúsculas.
+8. Conexões `REVOGADA` de quem saiu de um espaço continuam apontando para ele, e `conexao.usuario_id` é obrigatório. Na exclusão de conta elas também são apagadas por inteiro, senão a chave estrangeira impediria apagar o usuário. O histórico de consentimento do espaço antigo perde esses registros.
+9. Corrida no aceite de usuário novo. Dois aceites simultâneos com o mesmo e-mail caem no índice único e o segundo responde 500. A checagem prévia cobre o caso normal.
+10. Bloquear o próprio administrador não tem regra e é permitido.
+11. Usuários criados pelo cadastro somem no `db:seed` e no `db:reset`. A especificação não diz se o seed preserva dados do usuário.
+12. Status HTTP fora da tabela de erros (405, 413 e outros 4xx) viram 400 `ENTRADA_INVALIDA`. As mensagens de validação dos DTOs, em português, foram escritas em cada decorator, porque `standards.md` define o formato de `detalhes` mas não os textos.
+13. Registros de auditoria gravados na mesma transação têm o mesmo `criado_em`. A ordem entre eles fica estável pela leitura, mas não diz qual veio primeiro.
+
+Carga fictícia:
+
+14. Regra de categorização para "Outros" (ponto em aberto 1 de `business-rules.md`). "Outros" ficou sem regra, porque é a categoria de quem não casa com nenhuma.
+15. Ciclo da fatura. Não está dito quais compras pertencem a qual fatura nem se `valor_parcial` é a soma delas. O valor de cada fatura é o da especificação, e só as compras cuja data cai com segurança no ciclo foram ligadas.
+16. Referência das datas de uma conexão. Não há coluna para o dia da criação, então a referência é o dia de `consentido_em` em São Paulo, que a renovação não altera.
+17. `expira_em` da Carteira Trocado de Marcos. Hoje mais 5 dias não é o consentimento mais 3, 6 ou 12 meses. O consentimento ficou no dia do seed e o `expira_em` vem fixo da carga.
+18. Conta de destino na sincronização. Contas e faturas não têm identificador externo, só as transações. A chave usada é o apelido dentro da conexão, que o teste garante único por carga.
+19. Categoria das entradas. As doze categorias não têm uma de renda, e o salário foi para Transferências.
+20. `fatura.fechamento`, `conta.dia_fechamento` e `conta.dia_vencimento` existem no modelo, mas a carga da especificação só dá o vencimento. O fechamento fica 7 dias antes.
+
+Frontend:
+
+21. Contagem de alertas não lidos. Não há rota nem campo; a contagem sai da primeira página de `GET /alertas`, com 100 itens.
+22. Endereço da API no modo demonstração. `VITE_API_URL` é do modo completo; o `.env.demo` usa `./api/v1` e os handlers casam `*/api/v1/...` com qualquer origem.
+23. Cadastro sem confirmação de senha, porque a especificação pede só `{ nome, email, senha }`.
+24. Formatação de data e hora. O domínio só tem a data do dia. A data da tela vem de `formatarDatas.ts`, e a hora da auditoria sai de `Intl.DateTimeFormat` no fuso do domínio.
+25. Subtotais do comprometido. A API não devolve subtotal por grupo, e somar na tela seria recalcular. Cada grupo mostra a quantidade de itens e o total geral vem da API.
+26. Confirmação forte da exclusão de conta. A especificação não diz qual; a tela pede que se digite `EXCLUIR`.
+27. Cópia do link do convite sem permissão de área de transferência. A tela avisa e deixa o link num campo só de leitura.
+
+Modo demonstração:
+
+28. O token `demo.<usuarioId>` não carrega o espaço, então o guard dos handlers não reproduz o 401 do token antigo do membro removido. Na demonstração, o membro removido continua com sessão, já no espaço novo.
+29. Convites ficam em memória. O link vale só na aba que o criou: recarregar ou abrir em outra aba volta à carga inicial, e o aceite responde 404.
+30. Usuários cadastrados na demonstração somem ao recarregar, e a sessão deles termina com 401.
+31. A senha de quem se cadastra na demonstração fica em texto na memória da aba, porque o handler não tem Argon2. Ela não sai da aba.
+
+## Dificuldades com as versões das bibliotecas
+
+### TypeScript 7
+
+Conferência de 2026-12-15, com Node 22.19.0 e npm 10.9.3, numa pasta temporária fora do repositório. O TypeScript 7.0.2 é o compilador nativo e o pacote `typescript` deixou de expor a API de compilador em JavaScript: `require('typescript')` devolve só `version` e `versionMajorMinor`. Dois pacotes da stack dependem dessa API.
+
+| Pacote | Versão (última estável) | `peerDependencies.typescript` | O que acontece com o TypeScript 7 |
+|---|---|---|---|
+| `typescript-eslint` | 8.76.0 | `>=4.8.4 <6.1.0` | `npm install` falha com `ERESOLVE`. Forçando a instalação, o ESLint aborta com "typescript-eslint does not support TS 7.0" |
+| `ts-jest` | 29.4.15 | `>=4.3 <7` | Forçando a instalação, toda suíte do Jest falha: o ts-jest diz que a versão 7.0.2 não expõe a API de compilador em JavaScript |
+| `@nestjs/swagger` | 12.1.3 | `^5.5.0 \|\| ^6.0.0` | Conflito de peer na instalação. O comportamento em execução não foi testado |
+
+As versões de pré-lançamento não resolvem: `typescript-eslint@canary` (8.76.1-alpha.12) tem o mesmo limite `<6.1.0`, e o `ts-jest` não tem versão 30. Os demais pacotes aceitam as versões decididas: Prisma 7.10.1, MSW 3.0.11, Vitest 5.1.2, `@vitejs/plugin-react` 6.3.1, `@tailwindcss/vite` 4.3.5, NestJS 12.7.0, `@nestjs/jwt` 12.0.5 e `@nestjs/schedule` 12.0.4.
+
+Decisão: TypeScript 6 (6.0.3) em todos os workspaces, registrada em `.ai/tech-stack.md`. Com ela, `npm install` e `npm ci` terminam sem conflito de peer, e o lint e o Jest funcionam.
+
+### Nest 12 só ESM e Jest em modo ESM
+
+O primeiro teste de Jest em CommonJS falhou com "Must use import to load ES Module: @nestjs/common/index.js". O Jest 30 só carrega pacotes ESM por `require` no Node 24.9 ou mais novo, e o projeto usa o Node 22. Por isso a API e os pacotes compartilhados são ESM puro (`nodenext`, imports relativos com `.js`), e os pacotes `@norte/domain` e `@norte/fixtures` são compilados para `dist`. Alternativas descartadas: build duplo em CommonJS e ESM, que não resolve o Jest, e apontar os pacotes para o código `.ts`, que obrigaria a API a rodar com `tsx`, sem os metadados de decorators.
+
+Consequências:
+
+- O Jest roda com `node --experimental-vm-modules` e `ts-jest` com `useESM`. O Node imprime um aviso a cada execução, e ele continuará até a API deixar o Jest ou o Node tornar o recurso estável.
+- Sem `jest` global em ESM, os dublês são objetos e classes escritos à mão, sem `jest.fn`.
+- O `tsx` usa o esbuild, que não emite metadados de decorators, então o seed monta as classes da API à mão.
+- `typecheck`, `test`, `build` e `dev` rodam `build:packages` antes. Um clone limpo precisa só de `npm ci`.
+
+### Prisma 7 e as tags `latest`
+
+O `latest` de `react-router` e de `prisma` aponta para a linha seguinte às decididas (a CLI do Prisma avisa que existe a 8.0.0-rc). Os dois ficaram com a versão maior explícita: `react-router@7`, `prisma@7` e `@prisma/client@7`.
+
+No Prisma 7:
+
+- O `.env` não é lido sozinho, e o `env()` do `prisma.config.ts` falha sem a variável, o que quebraria o `postinstall` em um clone limpo e no CI. O config usa `process.env.DATABASE_URL ?? ''` e `process.loadEnvFile`, e os scripts da API usam `node --env-file-if-exists=.env`.
+- É preciso um driver adapter para o PostgreSQL (`@prisma/adapter-pg`).
+- `prisma migrate reset` não tem mais `--skip-seed` e não roda o seed, então `db:reset` roda o reset e depois `prisma db seed`. O Prisma também recusa o reset vindo de um agente de IA sem consentimento explícito.
+- O generator `prisma-client` exige `output`, e sem `importFileExtension = "js"` os imports do client não compilam com `nodenext`. O client é gerado pelo `postinstall` da API.
+
+### MSW 3
+
+- `onUnhandledRequest` virou `onUnhandledFrame`, com o callback recebendo `{ frame, defaults }`.
+- O padrão de `serviceWorker.url` é `/mockServiceWorker.js`, absoluto, e num subcaminho aponta para a raiz do domínio. O caminho e o escopo usam o `BASE_URL`.
+- O plugin `msw/vite` serve e emite o worker, mas não foi usado: a especificação pede o `mockServiceWorker.js` versionado em `public/`.
+- Os testes com `setupServer` rodam no ambiente `node` do Vitest, e o preparo comum dos testes tolera a falta de `sessionStorage`.
+- O painel de navegador do aplicativo não registra service worker, e a conferência da etapa 8 foi feita no Chrome headless.
+
+### Vite 8, React Router e outras
+
+- Com o `RouterProvider` de `react-router/dom`, o Vitest carregou duas cópias do contexto do roteador. O de `react-router` não tem o problema, e a diferença do `/dom` é só o `flushSync`, que o projeto não usa.
+- O Vite 8 não dobrou uma constante de modo exportada entre módulos, e os pedaços do MSW e de `EntrarComo` apareceram no build completo. A comparação literal `import.meta.env.VITE_MODO === 'demo'` nos três lugares resolveu.
+- `advancedChunks` está obsoleto no Vite 8, e a configuração usa `codeSplitting`.
+- `npm install -w @norte/x pacote` ignora um workspace que ainda não foi ligado ao lock e avisa só com "no workspace folder present". Foi preciso rodar `npm install` uma vez antes.
+- Tailwind 4, TanStack Query 5, Vitest 5 e o Nest 12 (guards, filtros e `ValidationPipe`, com o Express 5) funcionaram como na documentação, sem ajuste.
+
+### Conflito de portas
+
+Na primeira tentativa, `npm run db:up` falhou com "Bind for 127.0.0.1:5432 failed: port is already allocated". A 5432 e a 3000 do host estão ocupadas por contêineres de outro projeto (`financas-app-db-1` e `financas-app-web-1`). Eles não foram parados nem alterados. O Norte passou a usar a API na 3100 e o banco na 5433 do host, com o web na 5173, o que está em `.ai/tech-stack.md` e `.ai/architecture.md`. O contêiner parado `financas-dev-db` também declara a 5433; se ele subir, as duas portas entram em conflito de novo.
+
+### Docker parado e interrupções da sessão
+
+- O Docker Desktop não respondeu depois da etapa 4. Por instrução, o agente não o iniciou e seguiu sem banco. A consequência está em "Aceites com banco pendentes".
+- A sessão que escreveu a primeira metade da etapa 5 foi interrompida duas vezes: o código ficou commitado, mas o aceite por HTTP e o registro ficaram para a sessão seguinte, que auditou o trabalho, commitou em fatias e manteve este arquivo atualizado.
+- A etapa 7 correu em duas sessões em paralelo (telas prioritárias e telas secundárias), sem mexer nos mesmos arquivos.
+- O `npm run db:reset` não pôde ser rodado pelo agente, pelo motivo do Prisma descrito acima.
 
 ## Etapa 1: esqueleto do monorepo
 
@@ -42,7 +224,7 @@ Executados na raiz, depois de uma cópia limpa do repositório (sem `node_module
 
 ### Decisões
 
-**TypeScript 6 em todos os workspaces.** Resolve o bloqueio descrito nas dificuldades. A decisão está registrada em `.ai/tech-stack.md`.
+**TypeScript 6 em todos os workspaces.** Resolve o bloqueio descrito em "Dificuldades com as versões das bibliotecas". A decisão está registrada em `.ai/tech-stack.md`.
 
 **Tudo em ESM, e os pacotes compartilhados compilados para `dist`.**
 
@@ -72,41 +254,6 @@ Não foi instalado `@nestjs/cli`: o build usa `tsc` direto. `pg` não foi instal
 - O `dev` da API compila com `tsc --watch` e reinicia com `node --watch`.
 - O modo demonstração usa `vite --mode demo` e o arquivo `.env.demo` (só `VITE_MODO=demo`, sem segredo). O `base` do Vite é relativo nesse modo.
 - `TIME-LOG.md` é arquivo local de outra ferramenta e está no `.gitignore`.
-
-### Dificuldades
-
-**Bloqueio do TypeScript 7.** Conferência feita em 2026-12-15, com Node 22.19.0 e npm 10.9.3, em uma pasta temporária fora do repositório.
-
-O TypeScript 7.0.2 é o compilador nativo e o pacote `typescript` deixou de expor a API de compilador em JavaScript: `require('typescript')` devolve só `version` e `versionMajorMinor`. Dois pacotes de apoio da stack dependem dessa API.
-
-| Pacote | Versão (última estável) | `peerDependencies.typescript` | O que acontece com TypeScript 7 |
-|---|---|---|---|
-| `typescript-eslint` | 8.76.0 | `>=4.8.4 <6.1.0` | `npm install` falha com `ERESOLVE`. Forçando a instalação, o ESLint aborta com `Error: typescript-eslint does not support TS 7.0.` |
-| `ts-jest` | 29.4.15 | `>=4.3 <7` | Forçando a instalação, o Jest falha em toda suíte: `The TypeScript compiler "typescript" (version 7.0.2) does not expose the JavaScript compiler API required by ts-jest.` |
-| `@nestjs/swagger` | 12.1.3 | `^5.5.0 \|\| ^6.0.0` | Conflito de peer na instalação. O comportamento em execução não foi testado |
-
-Comandos e resultados:
-
-```text
-npm install -D typescript@7 eslint typescript-eslint ts-jest jest@30 @nestjs/swagger@12 @nestjs/common@12 @nestjs/core@12
-  npm error code ERESOLVE
-  npm error peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.76.0
-
-npm install -D --legacy-peer-deps typescript@7 eslint typescript-eslint ts-jest jest@30 @types/jest
-npx tsc --version        -> Version 7.0.2
-npx eslint a.ts          -> Error: typescript-eslint does not support TS 7.0.
-npx jest                 -> Test suite failed to run (mensagem do ts-jest acima)
-```
-
-As versões de pré-lançamento não resolvem: `typescript-eslint@canary` (8.76.1-alpha.12) tem o mesmo limite `<6.1.0`, e o `ts-jest` não tem versão 30.
-
-Os demais pacotes aceitam as versões decididas pelos intervalos de peer: Prisma 7.10.1 (`typescript >=5.4.0`), MSW 3.0.11 (`typescript >=5.9.x`, `vite >=6`), Vitest 5.1.2 (`vite ^8`), `@vitejs/plugin-react` 6.3.1, `@tailwindcss/vite` 4.3.5, NestJS 12.7.0, `@nestjs/jwt` 12.0.5 e `@nestjs/schedule` 12.0.4.
-
-Decisão que resolveu o bloqueio: TypeScript 6 em todos os workspaces, registrada em `.ai/tech-stack.md`. Com o TypeScript 6.0.3, `npm install` e `npm ci` terminam sem conflito de peer, e o lint e o Jest funcionam.
-
-**Jest e Nest 12.** O primeiro teste de Jest em CommonJS falhou com `Must use import to load ES Module: @nestjs/common/index.js`. A mensagem do Jest aponta o Node 24.9 como requisito para `require(esm)`. Por isso a API e os pacotes são ESM, como descrito nas decisões. O Jest em modo ESM usa um recurso experimental do Node (`--experimental-vm-modules`) e imprime um aviso na saída dos testes. O aviso vem do Node, não do lint.
-
-**Instalação de workspace novo.** `npm install -w @norte/x pacote` ignora o workspace que ainda não foi ligado ao lock, e avisa só com `no workspace folder present`. Foi preciso rodar `npm install` uma vez antes e repetir a instalação dos pacotes de cada workspace.
 
 ## Etapa 2: `packages/domain`
 
@@ -169,22 +316,6 @@ Os testes cobrem cada exemplo de `business-rules.md`: R7 (os três exemplos), R8
 - CSV. Colunas `data,descricao,tipo,valor,categoria,conta,instituicao`, separador vírgula, linhas em CRLF, valor decimal positivo com ponto ("150.00") e o sentido na coluna `tipo`.
 - Somar meses a um instante. A soma é feita no calendário de São Paulo, mantendo o horário local, e o resultado volta em UTC.
 - Ordenação por nome. `Intl.Collator('pt-BR')`. Para a API e o MSW devolverem a mesma ordem, a API deve ordenar com as funções de `ordenacao.ts` e não pela colação do PostgreSQL.
-
-### Definições que faltaram
-
-Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está acima e no código.
-
-1. Item de `/comprometido` sem nome da conta. `standards.md` define o item como `{ descricao, data, valorCentavos, contaId }` e também diz que toda resposta traz o apelido da conta. O contrato seguiu o formato literal; a tela cruza `contaId` com `GET /contas` se precisar do apelido.
-2. Semântica de `q` em `GET /transacoes`. Não está dito se a busca ignora acentos. `filtrarTransacoes` ignora só a caixa, o que o Prisma reproduz com `mode: 'insensitive'`. Ignorar acentos no PostgreSQL pediria a extensão `unaccent`.
-3. Métricas do administrador. Não está dito se "usuários" inclui o administrador nem se "conexões por instituição" conta todas as conexões ou só as ativas. O contrato tem `usuarios` e `conexoesPorInstituicao[].quantidade`; a regra de contagem fica para a etapa 5.
-4. Revogar conexão já revogada. Sem regra. `avaliarRevogacao` responde 409 `CONFLITO`.
-5. Aceite sem token de quem já tem conta. Sem regra para quem envia `{ nome, senha }` com um e-mail já cadastrado. `avaliarAceiteConvite` responde 409 `CONFLITO`.
-6. Titular removendo a si mesmo. A rota remove o segundo titular. `avaliarRemocaoMembro` responde 409 se o alvo é o titular.
-7. Normalização de e-mail. Não está dito se o e-mail é gravado em minúsculas. O aceite compara sem diferenciar caixa (`normalizarEmail`); gravar sempre normalizado fica como recomendação para a etapa 4.
-
-### Dificuldades
-
-Nenhuma com as versões. O Vitest 5 rodou os testes ESM sem configuração.
 
 ## Etapa 3: `packages/fixtures`
 
@@ -262,23 +393,6 @@ Também conferi que os testes pegam uma carga errada: trocar o `diaDoMesCorrente
 - `POST /conexoes`: `obterCargaDaInstituicao({ instituicaoId, espacoId, escopos, referencia: hoje })` e depois `montarDadosDaConexao` com as regras do banco.
 - Sincronização: `listarTransacoesParaSincronizar({ ..., referencia, hoje })`, com `referencia` igual ao dia de `consentido_em` em São Paulo. A transação aponta a conta pela chave; a conta gravada é reencontrada pelo apelido dentro da conexão, que o teste garante único por carga, e a fatura pelo par conta e vencimento.
 - MSW: `montarEstadoDeDemonstracao` na carga e no "Reiniciar demonstração", e `extrairEstadoFinanceiro(estado, espacoId)` para chamar as funções do domínio.
-
-### Definições que faltaram
-
-Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está nas decisões acima.
-
-1. Regra para "Outros" (ponto em aberto 1 de `business-rules.md`).
-2. Ciclo da fatura. Não está dito quais compras pertencem a qual fatura nem se `valor_parcial` deve ser a soma delas.
-3. Referência das datas de uma conexão. A especificação manda as sincronizações usarem o dia em que a conexão foi criada, mas não há coluna para esse dia. Proponho derivar do dia de `consentido_em`, que a renovação não altera.
-4. `expira_em` da Carteira Trocado de Marcos. Hoje + 5 não é o consentimento mais 3, 6 ou 12 meses. Como a referência das datas é o dia da criação, o consentimento ficou no dia do seed e o `expira_em` vem fixo da carga.
-5. Conta de destino na sincronização. Contas e faturas não têm identificador externo, só as transações. A chave proposta é o apelido dentro da conexão.
-6. Categoria das entradas. As doze categorias não têm uma de renda; o salário foi para Transferências.
-7. `fatura.fechamento`, `conta.dia_fechamento` e `conta.dia_vencimento` são obrigatórios ou existem no modelo, mas a carga da especificação só dá o vencimento.
-
-### Dificuldades
-
-- O TypeScript infere os JSON importados com `string` no lugar dos enums. Cada arquivo é convertido uma vez para `ArquivoInstituicao` em `resolver-datas.ts`, e o teste de formato confere os enums, os campos e as referências em tempo de execução.
-- Contei mal as recorrências de cenário na primeira versão do teste (10 em vez de 8). O teste foi corrigido; a carga estava certa.
 
 ## Etapa 4: base da API
 
@@ -372,23 +486,6 @@ Testes Jest (11 arquivos, 64 testes), com os repositories trocados por dublês:
 - Depois de cada escrita que muda dado financeiro: `await alertaService.recalcular(espacoId)`.
 - Remoção de fatura ou envelope: apagar os alertas pela chave na mesma transação (ADR-11).
 
-### Dificuldades com as versões
-
-- **Prisma 7.** Não lê o `.env`, e o `env()` do config falha sem a variável, o que quebraria o `postinstall` no CI. `prisma migrate reset` não tem mais `--skip-seed` e não roda o seed. O generator novo (`prisma-client`) precisa de `output`, e sem `importFileExtension = "js"` os imports do client não compilam com `nodenext`. A CLI avisa que existe a 8.0.0-rc; o projeto fica na 7.10.1.
-- **Nest 12.** O guia de migração não trouxe mudança que afetasse guards, filtros ou o `ValidationPipe` (`exceptionFactory` continua igual). O Express é o 5.
-- **Jest em ESM.** Sem `jest` global em ESM, os dublês são objetos e classes escritos à mão, sem `jest.fn`. O aviso do Node sobre `--experimental-vm-modules` continua.
-- **`tsx` e decorators.** Sem metadados de decorators no esbuild, o seed monta as dependências à mão.
-
-### Conflito de portas
-
-Na primeira tentativa, `npm run db:up` falhou com "Bind for 127.0.0.1:5432 failed: port is already allocated". A 5432 e a 3000 do host estão ocupadas por contêineres de outro projeto (`financas-app-db-1` e `financas-app-web-1`, de `C:\Repos\financas-app`). Esses contêineres não foram parados nem alterados. A decisão, registrada em `.ai/tech-stack.md` e `.ai/architecture.md`, foi mudar o Norte para a API na 3100 e o banco na 5433 do host, com o web na 5173. Mudaram `docker-compose.yml` (`'5433:5432'`), `apps/api/.env.example` e o `.env` local (`DATABASE_URL` na 5433 e `PORT=3100`), `apps/web/.env.example` (`VITE_API_URL` na 3100), o padrão de `PORT` em `src/comum/ambiente.ts` e o README, que ganhou a tabela de portas. O contêiner parado `financas-dev-db` também declara a 5433, mas não está rodando; se ele subir, as duas portas entram em conflito de novo.
-
-### Definições que faltaram
-
-1. Mensagens de validação. `standards.md` define o formato de `detalhes`, mas não os textos. Escrevi mensagens curtas em português em cada DTO.
-2. Status HTTP fora da tabela de erros (por exemplo 405 e 413). Viram `ENTRADA_INVALIDA` com 400.
-3. Usuários criados pelo cadastro somem no `db:seed` e no `db:reset`. A especificação não diz se o seed preserva dados do usuário; como `db:reset` recria tudo, o seed faz o mesmo.
-
 ## Etapa 5, primeira metade
 
 Entregue no commit `2d6add8` por uma sessão anterior, que foi interrompida duas vezes antes do aceite por HTTP e deste registro. Esta seção foi escrita a partir do código e da auditoria feita na sessão seguinte.
@@ -444,10 +541,6 @@ Não encontrei falta que pedisse código novo nesta parte.
 - `GET /alertas` lê os alertas do espaço e pagina em memória com `paginar` e `ordenarPorCriadoEmDesc` do domínio, a mesma ordem do modo demonstração. `GET /transacoes` faz o mesmo com `filtrarTransacoes` e `ordenarTransacoes`.
 - `DELETE /envelopes/{id}` apaga os alertas `ENVELOPE` pelo prefixo `ENVELOPE:<envelopeId>:` e o envelope na mesma transação.
 - O cálculo do resumo, do comprometido e do envelope chama `calcularResumo`, `calcularComprometido` e `montarEnvelopeResposta` do domínio. Nada é recalculado na API.
-
-### Dificuldades
-
-A sessão que escreveu esta metade foi interrompida duas vezes: o código ficou commitado, mas o aceite por HTTP e este registro ficaram para a sessão seguinte.
 
 ## Etapa 5, segunda metade
 
@@ -512,18 +605,6 @@ Comportamento:
 | `docker info` (duas vezes, com 20 s de limite) | Sem resposta do daemon |
 | API compilada na porta 3100, sem banco | Subiu com o agendador registrado e 40 rotas mapeadas. Sem token, as 18 rotas novas responderam 401 e uma rota inexistente 404. `POST /convites/abc/aceitar` sem token e com corpo inválido respondeu 400 com `detalhes` de `nome` e `senha`; com token inválido, 401. O processo foi encerrado |
 
-### Aceites com banco pendentes
-
-O Docker Desktop não respondeu durante a sessão e, por instrução, não foi iniciado pelo agente. Ficou sem conferir:
-
-1. `npm run db:up`, `npm run db:migrate` e `npm run db:seed` depois das mudanças desta etapa (não houve mudança de schema nem de migração).
-2. `GET /resumo` e `GET /comprometido` por persona, com os valores esperados em centavos: Camila consolidado 3625000, por instituição Solário 1030000, Timbira 65000, Cumeeira 2530000, por tipo corrente 295000, poupança 800000, investimento 2530000, comprometido 170150 (fatura 96000; parcelas 35000 e 18990; recorrências 3990, 2190, 12990 e 990), livre 124850; Rodrigo e Letícia consolidado 1087000, comprometido 163520, livre 423480; Marcos consolidado 143030, comprometido 200010, livre -56980.
-3. `GET /envelopes` (Camila 73600 e 92; Rodrigo 131460 e 109) e `GET /alertas` (3, 4 e 1).
-4. O exercício por HTTP de todas as rotas da etapa 5: conexão da Carteira Trocado pela Camila (201 e resumo diferente), duas sincronizações sem duplicar, renovação, revogação (contas somem, conexão `REVOGADA`, resumo volta), terceira conexão do Marcos (403 `LIMITE_PLANO`), Rodrigo revogando conexão da Letícia (403), recurso de outro espaço (404), administrador em rota financeira e usuário comum em `/admin` (403), convite da Camila aceito por um e-mail novo, remoção do segundo titular, exportação JSON e CSV, auditoria, rotas de admin e `DELETE /me`.
-5. `npm run db:seed` no fim, para devolver o banco ao estado inicial.
-
-Os números dos itens 2 e 3 já são conferidos pelos testes de `packages/fixtures` com as funções do domínio, que a API chama sem refazer a conta. O que falta é a prova pelo banco e por HTTP.
-
 ### Decisões
 
 - `DELETE /me` ficou no módulo `espaco`, junto do aceite e da remoção de membro, porque os três mexem no espaço e nos vínculos e reusam `apagarEspacoNaTransacao`. Pôr a rota em `privacidade` criaria ciclo entre módulos. `GET /me` continua em `auth`.
@@ -536,20 +617,6 @@ Os números dos itens 2 e 3 já são conferidos pelos testes de `packages/fixtur
 - Métricas, nos pontos indefinidos da etapa 2, pela leitura mais simples: `usuarios` conta todas as linhas de `usuario`, inclusive o administrador; `conexoesPorInstituicao` conta todas as conexões, de qualquer status, e lista todas as instituições do catálogo, com zero quando não há conexão; a taxa usa todas as transações de todos os espaços.
 - `PATCH /admin/instituicoes/{id}` com corpo vazio não muda nada e devolve a instituição. Categoria com nome repetido responde 409.
 - Agendador: a falha de um espaço é registrada no log e não interrompe os outros.
-
-### Dificuldades
-
-- A sessão anterior foi interrompida duas vezes antes do aceite e do registro; esta sessão auditou a primeira metade, commitou em fatias e manteve este arquivo atualizado a cada commit.
-- O Docker Desktop não respondeu: `docker ps` ficou parado sem saída e `docker info` não respondeu em 20 s, duas vezes. Por instrução, o agente não iniciou o Docker e seguiu sem banco.
-- Os registros de auditoria gravados na mesma transação têm o mesmo `criado_em`, porque o PostgreSQL usa o instante do início da transação. A ordem entre eles fica estável pela leitura, mas não diz qual veio primeiro.
-
-### Definições que faltaram
-
-1. Conexões `REVOGADA` de quem foi removido de um espaço continuam apontando para ele, e `conexao.usuario_id` é obrigatório. Na exclusão de conta essas conexões também são apagadas por inteiro, senão a chave estrangeira impediria apagar o usuário. O histórico de consentimento do espaço antigo perde esses registros.
-2. Aceite de convite por quem já é membro do espaço do convite (por exemplo, o titular convidando o próprio e-mail). A tabela da R3 levaria a apagar o próprio espaço; a API responde 409. A criação do convite não recusa o e-mail de um membro, porque a tabela da R3 não tem essa linha.
-3. Corrida no aceite de usuário novo: dois aceites simultâneos com o mesmo e-mail caem no índice único e o segundo responde 500. Não há regra; a checagem de e-mail cadastrado antes da transação cobre o caso normal.
-4. Pontos das métricas do administrador, resolvidos como descrito nas decisões.
-5. Bloquear o próprio administrador não tem regra e é permitido.
 
 ## Etapa 6: base do frontend
 
@@ -652,7 +719,7 @@ Os testes não usam rede: `simularApi` troca o `fetch` global e falha se a tela 
 
 ### Decisões
 
-**Roteador.** Data router do React Router 7: `createBrowserRouter` no modo completo e `createHashRouter` no `demo`, os dois com a mesma lista `rotas`, que os testes montam com `createMemoryRouter`. O `RouterProvider` vem de `react-router`, e não de `react-router/dom` (ver dificuldades).
+**Roteador.** Data router do React Router 7: `createBrowserRouter` no modo completo e `createHashRouter` no `demo`, os dois com a mesma lista `rotas`, que os testes montam com `createMemoryRouter`. O `RouterProvider` vem de `react-router`, e não de `react-router/dom` (ver "Dificuldades com as versões das bibliotecas").
 
 **Onde ficam as diferenças de modo.** Só em três lugares, cada um com a comparação literal `import.meta.env.VITE_MODO === 'demo'`: `main.tsx` (MSW), `criarRoteador` em `rotas.tsx` e `PaginaLogin` (botões "Entrar como"). A comparação literal permite ao Vite descartar o ramo do outro modo: no build completo não entram o MSW, a tela "Entrar como" nem a carga dos usuários. Hooks, cliente e demais telas não leem o modo.
 
@@ -669,27 +736,6 @@ Os testes não usam rede: `simularApi` troca o `fetch` global e falha se a tela 
 **Endereço da API.** `VITE_API_URL`, com `/api/v1` quando a variável falta. O `.env` local do web foi criado a partir do `.env.example`, fora do git.
 
 **Repetição de consultas.** Erro 4xx não é repetido; falha de rede e 5xx têm mais uma tentativa. Mutações não repetem.
-
-### Dificuldades com as versões
-
-- **`react-router/dom` no Vitest.** Com o `RouterProvider` de `react-router/dom`, o Vitest carregou duas cópias do contexto do roteador e `useRouteError` acusou "must be used within a data router". O `RouterProvider` de `react-router` não tem o problema; a diferença do pacote `/dom` é só o `flushSync`, que o projeto não usa.
-- **Constante de modo entre módulos.** A primeira versão exportava `MODO_DEMO` de um módulo `modo.ts`. O build do Vite 8 não dobrou a constante entre módulos, e os pedaços de `EntrarComo` e do MSW apareceram no build completo. A comparação literal nos três lugares resolveu.
-- Tailwind 4 (`@theme`, `@apply` na camada `base`), TanStack Query 5 e Vitest 5 funcionaram como na documentação, sem ajuste.
-
-### Definições que faltaram
-
-1. Contagem de alertas não lidos. Não há rota nem campo para isso; a contagem sai da primeira página, como descrito nas decisões.
-2. Endereço da API no modo demonstração. `VITE_API_URL` é do modo completo. Como o Vite também lê o `.env` no modo `demo`, o endereço local pode aparecer lá; os handlers da etapa 8 devem casar o caminho com qualquer origem (`*/api/v1/...`).
-3. Tela de cadastro sem confirmação de senha. A especificação pede só `{ nome, email, senha }`; não criei campo extra.
-
-### Aceites com banco pendentes
-
-O Docker não respondeu (`docker info` uma vez, sem resposta em 15 s) e, por instrução, não foi iniciado. Ficou sem conferir:
-
-1. `npm run db:up`, `npm run db:migrate` e `npm run db:seed`.
-2. Login pelo modo completo com um usuário de demonstração, pela tela e por `POST /auth/login`, e a página autenticada com os dados reais do seed.
-3. Conferência visual da área logada com dados reais em 360 px e em 1280 px. O layout já foi conferido nas duas larguras com respostas fixas no navegador.
-4. Login do administrador indo para `/admin` e sem acesso às rotas financeiras, com o banco.
 
 ## Etapa 7, telas prioritárias
 
@@ -753,16 +799,6 @@ A tela de conexões fixa o relógio só para `Date` (`vi.useFakeTimers({ toFake:
 **Prazo padrão.** O formulário de conectar e o de renovar começam em 12 meses.
 
 **Janela do comprometido.** Só muda ao enviar o campo, para não chamar a API a cada tecla.
-
-### Definições que faltaram
-
-1. Formatação de data para a tela. O domínio não tem; `formatarDatas.ts` do web só reordena o texto da data, depois de `converterInstanteEmData`. A última sincronização aparece só com a data.
-2. Subtotais do comprometido. `GET /comprometido` não devolve subtotal por grupo, e somar na tela seria recalcular. Cada grupo mostra a quantidade de itens e o total geral vem da API.
-3. Conta de um item do comprometido que não aparece em `GET /contas`. A tela mostra "Conta não encontrada".
-
-### Aceites com banco pendentes
-
-O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo o fluxo "conectar a quarta instituição da Camila e ver o painel mudar": entrar como Camila, conectar a Carteira Trocado pela tela, ver o saldo consolidado e o livre para gastar mudarem no painel e rodar `npm run db:seed` de novo. O fluxo está coberto com `fetch` simulado nos testes de conexões.
 
 ## Etapa 7, telas secundárias
 
@@ -828,26 +864,6 @@ São 61 testes nos 7 arquivos destas telas.
 **Aceite com cadastro.** A navegação depois do aceite usa a promessa de `mutateAsync`, porque guardar o token troca o formulário de cadastro pela tela de quem tem sessão antes de o retorno da mutação rodar.
 
 **Plano do administrador.** A lista de usuários não oferece o seletor de plano para quem não tem espaço. O 409 da API aparece no próprio usuário se acontecer.
-
-### Definições que faltaram
-
-1. Formatação de data e hora para a tela. O domínio só tem a data do dia; a hora da auditoria sai de `Intl.DateTimeFormat`, como descrito nas decisões.
-2. Confirmação forte da exclusão de conta. A especificação não diz qual; escolhi digitar EXCLUIR.
-3. Cópia do link do convite sem permissão de área de transferência. A tela avisa e o link fica num campo só de leitura, que seleciona o texto ao receber o foco.
-
-### Sugestões para arquivos compartilhados
-
-Nenhum defeito impediu as telas. Ficam como sugestão para quem cuida de `componentes/`: levar `Confirmacao` e `Paginacao` para lá, porque já são usados por mais de uma tela (a de conexões tem a própria confirmação), e `formatarDataHora` para junto de `formatarDatas.ts`.
-
-### Aceites com banco pendentes
-
-O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo, com o seed:
-
-1. Extrato com as transações reais, filtros e reclassificação gravando `categoria_manual`.
-2. Envelopes da Camila (92%) e do Rodrigo (109%) com os percentuais da API, criar, alterar e excluir.
-3. Convite do Rodrigo e da Camila, link aberto em outra sessão, aceite com cadastro e com conta existente, e remoção do segundo titular.
-4. Revogação, exportação real em JSON e CSV, trilha de auditoria e exclusão de conta.
-5. Administração com o usuário admin: métricas, usuários, plano, instituições, categorias e regras.
 
 ## Etapa 8: modo demonstração
 
@@ -923,7 +939,7 @@ Build servido em subcaminho: `apps/web/dist` copiado para `site/norte-mvp/` no d
 
 **Botão "Reiniciar demonstração".** Fica no lugar da inicialização do MSW: `iniciarModoDemonstracao` devolve o componente, e `main.tsx` o passa a `App` em `extras`, renderizado dentro do `QueryClientProvider`. `App` não sabe o modo, só renderiza o que recebe. Assim as diferenças continuam nos três lugares da ADR-05 e o layout não ganha uma quarta checagem. O botão restaura a carga e chama `resetQueries`, que limpa o cache e refaz as consultas abertas. A sessão continua, porque os ids da carga são fixos.
 
-**Token e guard.** O token `demo.<usuarioId>` não traz o espaço. O handler confere o usuário, o status e se ele é membro de algum espaço, e usa o espaço e o papel atuais. Por isso o membro removido continua com sessão válida no seu espaço novo, enquanto na API o token antigo responde 401 (ver definições que faltaram).
+**Token e guard.** O token `demo.<usuarioId>` não traz o espaço. O handler confere o usuário, o status e se ele é membro de algum espaço, e usa o espaço e o papel atuais. Por isso o membro removido continua com sessão válida no seu espaço novo, enquanto na API o token antigo responde 401 (item 28 de "Definições que faltaram").
 
 **Estratégia da comparação entre handlers e API.** Sem banco e sem importar um app no outro (ADR-02):
 
@@ -939,32 +955,55 @@ O que não é comparado: o conteúdo dos tokens (JWT e `demo.<id>`) e do token d
 
 **Testes de regra dos handlers** (`apps/web/src/mocks/handlers.test.ts`, 25 testes): valores das quatro personas com hoje fixo (Camila 3625000, 170150, 124850, envelope 73600 e 92, 3 alertas; Rodrigo e Letícia 1087000, 163520, 423480, 131460 e 109, 4 alertas; Marcos 143030, 200010, -56980, 1 alerta), quebras e itens do comprometido da Camila, R2 no Marcos, R4, R5, sincronização idempotente no mesmo dia e dez dias depois, R6 com renovação, o fluxo da etapa 7 (a Carteira Trocado soma o saldo da carga padrão ao consolidado e ao livre), reclassificação que cria o alerta de 100%, `lido` preservado no recálculo, convite e aceite com login depois, R3 no Free e no segundo titular, remoção do segundo titular, R15 com outro membro e com único membro, isolamento (404), administrador 403 em rota financeira e usuário comum 403 em `/admin`, 401 sem token, com token inválido e bloqueado, rota inexistente, reinício da demonstração e exportação.
 
-### Dificuldades com o MSW 3
+## Etapa 9: fechamento
 
-- `onUnhandledRequest` virou `onUnhandledFrame` no MSW 3, com o callback recebendo `{ frame, defaults }`. A documentação de `worker.start()` e os tipos de `msw/browser` confirmam.
-- O padrão de `serviceWorker.url` é `/mockServiceWorker.js`, absoluto. Num subcaminho ele aponta para a raiz do domínio, por isso o caminho e o escopo usam o `BASE_URL`.
-- O MSW 3 traz um plugin de Vite (`msw/vite`) que serve e emite o worker. Ele não foi usado: a especificação pede o `mockServiceWorker.js` versionado em `public/`.
-- Os testes com `setupServer` rodam no ambiente `node` do Vitest (`// @vitest-environment node`); o preparo comum dos testes passou a tolerar a falta de `sessionStorage`.
-- O painel de navegador do aplicativo não registra service worker, como descrito na conferência.
-- O Vite 8 avisou que `advancedChunks` está obsoleto; a configuração usa `codeSplitting`.
+### O que foi entregue
 
-### Definições que faltaram
+| Commit | Conteúdo |
+|---|---|
+| `57dc97b` | `README.md` completo: os dois modos, pré-requisitos, passo a passo do modo completo (com `.env`, `db:up`, `db:migrate`, `db:seed` e `dev`), modo demonstração e `build:demo` (pasta `apps/web/dist`, que funciona em subcaminho), credenciais de demonstração, roteiro por persona com os valores esperados, comandos de lint, tipos, testes (todos e por workspace) e build, portas, estrutura do repositório, integração contínua, nota sobre nomes fictícios e links para `PROGRESSO.md` e `.ai/`. Todo comando citado foi conferido contra os `package.json` |
+| `36c0472` | `.github/workflows/ci.yml`, o único workflow |
+| `073989a` | Formatação do README pelo Prettier |
+| deste registro | `PROGRESSO.md` consolidado |
 
-1. Token do modo demonstração sem espaço. `demo.<usuarioId>` não carrega o espaço, então o guard dos handlers não consegue reproduzir o 401 do token antigo do membro removido. No modo demonstração o membro removido continua com sessão, já no espaço novo.
-2. Convites em memória. O link do convite vale só na aba que o criou: recarregar a página ou abrir o link em outra aba começa da carga inicial, em que o convite não existe, e o aceite responde 404.
-3. Usuários cadastrados em memória somem ao recarregar. A sessão deles termina com 401 e a tela volta ao login.
-4. A senha de quem se cadastra no modo demonstração fica em texto na memória da aba, porque o handler não tem Argon2. Ela não sai da aba.
+Workflow, em três jobs:
 
-### Pendências
+- `verificar`: em todo push e pull request, `npm ci`, `npm run lint` e `npm test` com Node 22 e cache do npm. Permissão só `contents: read`.
+- `construir-demo`: só em push para `main`, depois de `verificar`. Roda `npm run build:demo`, `actions/configure-pages` e `actions/upload-pages-artifact` com `path: apps/web/dist`, que é a saída real do `build:demo` (conferida no clone limpo: `index.html` com `./assets/...`, `mockServiceWorker.js` e `assets/`).
+- `publicar`: `actions/deploy-pages` com `permissions` `pages: write` e `id-token: write` e o ambiente `github-pages`, com a URL vinda de `page_url`.
 
-- Aceites com banco das etapas 5, 6 e 7, quando o Docker responder: os itens listados nas seções delas, inclusive o fluxo da Camila no modo completo.
-- O passo de humanização dos textos deste arquivo, pedido nas instruções locais, não rodou: a ferramenta não estava disponível nesta sessão.
+Versões das actions, lidas em 2026-12-16 na página de última versão de cada repositório: `actions/checkout` v7, `actions/setup-node` v7, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5 e `actions/deploy-pages` v5. O workflow também tem `concurrency` por ref, para cancelar execuções antigas da mesma branch.
 
-## Pendências para as próximas etapas
+O workflow não foi executado, porque não há remoto. Foi conferido o YAML (leitura com `js-yaml`, que já vem como dependência transitiva, e `prettier --check`) e a coerência dos caminhos. Para a publicação funcionar, o repositório no GitHub precisa ter o Pages com a fonte "GitHub Actions".
 
-- Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
-- Etapa 6: os aceites com banco listados na seção da etapa 6.
-- Etapa 7: o fluxo "conectar a quarta instituição da Camila e ver o painel mudar" no modo completo e os aceites com banco das telas secundárias.
-- Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.
-- Etapa 9: README, workflow do GitHub Actions e conferência a partir de um clone limpo.
-- Os avisos do Node sobre `--experimental-vm-modules` no Jest continuarão até a API deixar o Jest ou o Node tornar o recurso estável.
+### Aceite em clone limpo
+
+`git clone` local do commit `073989a` numa pasta temporária, sem `node_modules`, sem `dist`, sem `.env` e sem banco, com Node 22 e npm 10. Os comandos rodaram nesta ordem, e a pasta foi apagada no fim.
+
+| Comando | Exit | Resultado resumido |
+|---|---|---|
+| `npm ci` | 0 | 887 pacotes instalados em cerca de 28 s, com o client do Prisma gerado pelo `postinstall`. O `npm audit` aponta 21 vulnerabilidades (18 moderadas e 3 altas) e dois avisos de `glob` obsoleto, todos de dependências transitivas, sem tratamento nesta etapa |
+| `npm run lint` | 0 | 0 erros e 0 avisos |
+| `npm run typecheck` | 0 | Quatro workspaces sem erro |
+| `npm test` | 0 | api 231 testes (23 suítes Jest), web 145 (19 arquivos), domain 279 (17 arquivos), fixtures 88 (3 arquivos). O aviso do Node sobre `--experimental-vm-modules` aparece, como nas etapas anteriores |
+| `npm run build` | 0 | Pacotes, API e web, sem aviso |
+| `npm run build:demo` | 0 | `apps/web/dist` com `index.html`, `mockServiceWorker.js` e `assets/` |
+
+Nenhum comando falhou, então não houve correção de código nesta etapa.
+
+### Conferência com banco
+
+`docker info`, com limite de 15 s, ficou sem resposta (exit 124, por tempo esgotado). O Docker não foi iniciado, e as conferências por HTTP de `/resumo` e `/comprometido` ficaram pendentes. Os comandos para rodá-las estão em "Aceites com banco pendentes".
+
+### Decisões
+
+- O workflow separa verificação, build e publicação em três jobs, para que a permissão `pages: write` e `id-token: write` fique só no job que publica, e para que o site nunca seja publicado se lint ou testes falharem.
+- A revisão de texto do `README.md` e do `PROGRESSO.md` foi feita à mão, pelas regras do pedido da etapa: português do Brasil com acentos, sem travessão, títulos em caixa de frase, sem negrito decorativo e sem palavras infladas. A ferramenta `humanizer` não está disponível nesta sessão.
+- As credenciais de demonstração aparecem só no README, como a especificação manda. Este arquivo não repete as senhas e manda ler `packages/fixtures/src/usuarios.ts`. O `JWT_SECRET` não aparece em nenhum arquivo versionado além do texto de exemplo do `.env.example`.
+- Este arquivo foi reorganizado: as listas de pendências, definições que faltaram e dificuldades de cada etapa saíram das seções das etapas e estão nas três seções consolidadas do início. As seções das etapas mantêm o que foi entregue, os comandos e as decisões.
+
+### Dificuldades
+
+- O Prettier recusou a primeira versão do README (alinhamento das tabelas). Rodei `prettier --write` e commitei a formatação à parte.
+- O Git avisa que o fim de linha LF será trocado por CRLF nos arquivos novos, por causa da configuração local do Windows. Não afeta o conteúdo.
+- Os aceites com banco continuam pendentes pelo motivo das etapas anteriores.
