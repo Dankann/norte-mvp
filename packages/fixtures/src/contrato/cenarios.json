@@ -1,0 +1,1479 @@
+[
+  {
+    "nome": "leituras das personas e erros de entrada",
+    "passos": [
+      {
+        "como": "camila",
+        "caminho": "/me"
+      },
+      {
+        "como": "camila",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/comprometido"
+      },
+      {
+        "como": "camila",
+        "caminho": "/comprometido?dias=90"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/contas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?tamanho=5"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?q=mercado&tamanho=5&pagina=2"
+      },
+      {
+        "como": "camila",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "camila",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/me"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/comprometido"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/comprometido?dias=90"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/contas"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/transacoes?tamanho=5"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/transacoes?q=mercado&tamanho=5&pagina=2"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "leticia",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "leticia",
+        "caminho": "/me"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/me"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/comprometido"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/comprometido?dias=90"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/contas"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/transacoes?tamanho=5"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/transacoes?q=mercado&tamanho=5&pagina=2"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "camila",
+        "caminho": "/instituicoes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/categorias"
+      },
+      {
+        "como": "admin",
+        "caminho": "/me"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/instituicoes"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/categorias"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/regras-categorizacao"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/usuarios"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/usuarios?tamanho=2&pagina=2"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/metricas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/comprometido?dias=0"
+      },
+      {
+        "como": "camila",
+        "caminho": "/comprometido?dias=91"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?tamanho=101"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?de=2026-12-01&ate=2026-12-15&tamanho=100"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?de=15-12-2026"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?categoria=20000000-0000-4000-8000-000000000001&tamanho=100"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes?mes=2026-13"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes?mes=2026-11"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas?pagina=0"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas?tamanho=2&pagina=2"
+      },
+      {
+        "como": null,
+        "caminho": "/resumo"
+      },
+      {
+        "como": {
+          "token": "invalido"
+        },
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/admin/metricas"
+      },
+      {
+        "como": "admin",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "admin",
+        "metodo": "DELETE",
+        "caminho": "/me"
+      },
+      {
+        "como": "camila",
+        "caminho": "/nao-existe"
+      }
+    ]
+  },
+  {
+    "nome": "conexoes da Camila: conectar, sincronizar, renovar e revogar",
+    "passos": [
+      {
+        "como": "camila",
+        "caminho": "/conexoes",
+        "guardar": {
+          "solario": "[instituicao=Banco Solário].id",
+          "timbira": "[instituicao=Banco Timbira].id"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000003",
+          "escopos": ["CONTAS"],
+          "prazoMeses": 12
+        },
+        "guardar": {
+          "trocado": "id"
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/comprometido"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/contas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?tamanho=15"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{trocado}/sincronizar"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{trocado}/sincronizar"
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?tamanho=3"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{solario}/renovar",
+        "corpo": {
+          "prazoMeses": 6
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{solario}/renovar",
+        "corpo": {
+          "prazoMeses": 5
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/conexoes/{solario}"
+      },
+      {
+        "como": "camila",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/contas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{solario}/renovar",
+        "corpo": {
+          "prazoMeses": 6
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/conexoes/{solario}"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes/{solario}/sincronizar"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000003",
+          "escopos": ["CONTAS"],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000001",
+          "escopos": ["CARTOES", "CONTAS"],
+          "prazoMeses": 3
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "90000000-0000-4000-8000-000000000999",
+          "escopos": ["CONTAS"],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000003",
+          "escopos": [],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/privacidade/auditoria"
+      }
+    ]
+  },
+  {
+    "nome": "limites do plano, consentimento e isolamento",
+    "passos": [
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000002",
+          "escopos": ["CONTAS"],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/conexoes",
+        "guardar": {
+          "daLeticia": "[usuario=Letícia Pires].id",
+          "doRodrigo": "[usuario=Rodrigo Pires].id"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/alertas",
+        "guardar": {
+          "alertaDoRodrigo": "itens.0.id"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "DELETE",
+        "caminho": "/conexoes/{daLeticia}"
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "POST",
+        "caminho": "/conexoes/{daLeticia}/renovar",
+        "corpo": {
+          "prazoMeses": 6
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "POST",
+        "caminho": "/conexoes/{daLeticia}/sincronizar"
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/conexoes/{doRodrigo}"
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/alertas/{alertaDoRodrigo}",
+        "corpo": {
+          "lido": true
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?conta={doRodrigo}"
+      },
+      {
+        "como": "leticia",
+        "metodo": "POST",
+        "caminho": "/conexoes/{daLeticia}/renovar",
+        "corpo": {
+          "prazoMeses": 3
+        }
+      },
+      {
+        "como": "leticia",
+        "caminho": "/conexoes"
+      }
+    ]
+  },
+  {
+    "nome": "expiracao da conexao do Marcos",
+    "passos": [
+      {
+        "como": "marcos",
+        "caminho": "/conexoes",
+        "avancarDias": 6,
+        "guardar": {
+          "trocado": "[instituicao=Carteira Trocado].id"
+        }
+      },
+      {
+        "como": "marcos",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/conexoes/{trocado}/sincronizar"
+      },
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000002",
+          "escopos": ["CONTAS", "CARTOES"],
+          "prazoMeses": 6
+        }
+      },
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/conexoes/{trocado}/renovar",
+        "corpo": {
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "marcos",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/comprometido"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/resumo"
+      }
+    ]
+  },
+  {
+    "nome": "alertas, reclassificacao e envelopes",
+    "passos": [
+      {
+        "como": "camila",
+        "caminho": "/alertas",
+        "guardar": {
+          "alerta": "itens.0.id"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/alertas/{alerta}",
+        "corpo": {
+          "lido": true
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/alertas/{alerta}",
+        "corpo": {
+          "lido": "sim"
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/transacoes?de=2026-12-01&ate=2026-12-15&tamanho=100",
+        "guardar": {
+          "lazer": "itens.[descricao=Energia Elétrica Luzema].id"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/transacoes/{lazer}",
+        "corpo": {
+          "categoriaId": "20000000-0000-4000-8000-000000000001"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/transacoes/{lazer}",
+        "corpo": {
+          "categoriaId": "90000000-0000-4000-8000-000000000999"
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/envelopes",
+        "corpo": {
+          "categoriaId": "20000000-0000-4000-8000-000000000006",
+          "mes": "2026-12",
+          "limiteCentavos": 10000
+        },
+        "guardar": {
+          "envelope": "id"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/envelopes",
+        "corpo": {
+          "categoriaId": "20000000-0000-4000-8000-000000000006",
+          "mes": "2026-12",
+          "limiteCentavos": 20000
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/envelopes",
+        "corpo": {
+          "categoriaId": "90000000-0000-4000-8000-000000000999",
+          "mes": "2026-12",
+          "limiteCentavos": 20000
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/envelopes",
+        "corpo": {
+          "categoriaId": "20000000-0000-4000-8000-000000000006",
+          "mes": "dezembro",
+          "limiteCentavos": 0
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/envelopes/{envelope}",
+        "corpo": {
+          "limiteCentavos": 1000
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes?mes=2027-01"
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/envelopes/{envelope}"
+      },
+      {
+        "como": "camila",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "camila",
+        "metodo": "PATCH",
+        "caminho": "/envelopes/{envelope}",
+        "corpo": {
+          "limiteCentavos": 1000
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/envelopes/{envelope}"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/envelopes",
+        "corpo": {
+          "categoriaId": "20000000-0000-4000-8000-000000000002",
+          "mes": "2027-01",
+          "limiteCentavos": 50000
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes?mes=2027-01"
+      }
+    ]
+  },
+  {
+    "nome": "espaco, convite e remocao do segundo titular",
+    "passos": [
+      {
+        "como": "camila",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "Beatriz@norte.example"
+        },
+        "guardar": {
+          "convite": "token"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "outra@norte.example"
+        }
+      },
+      {
+        "como": "camila",
+        "caminho": "/espaco"
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {}
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/convites/nao-existe/aceitar",
+        "corpo": {
+          "nome": "Beatriz Souza",
+          "senha": "beatriz-123"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {
+          "nome": "Beatriz Souza",
+          "senha": "beatriz-123"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {
+          "nome": "Beatriz Souza",
+          "senha": "beatriz-123"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "beatriz@norte.example",
+          "senha": "beatriz-123"
+        },
+        "guardar": {
+          "beatriz": "token"
+        }
+      },
+      {
+        "como": {
+          "token": "{beatriz}"
+        },
+        "caminho": "/me"
+      },
+      {
+        "como": {
+          "token": "{beatriz}"
+        },
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/espaco",
+        "guardar": {
+          "idBeatriz": "membros.[papel=SEGUNDO_TITULAR].usuarioId"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "mais@norte.example"
+        }
+      },
+      {
+        "como": {
+          "token": "{beatriz}"
+        },
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "mais@norte.example"
+        }
+      },
+      {
+        "como": {
+          "token": "{beatriz}"
+        },
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000001"
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000002"
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000001"
+      },
+      {
+        "como": "camila",
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/{idBeatriz}"
+      },
+      {
+        "como": "camila",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "camila",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "alguem@norte.example"
+        }
+      },
+      {
+        "como": "leticia",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "alguem@norte.example"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "alguem@norte.example"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000003"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/contas"
+      }
+    ]
+  },
+  {
+    "nome": "cadastro e aceite de quem ja tem conta",
+    "passos": [
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/cadastro",
+        "corpo": {
+          "nome": "Diego Ramos",
+          "email": "Diego@norte.example",
+          "senha": "diego-1234"
+        },
+        "guardar": {
+          "diego": "token"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/cadastro",
+        "corpo": {
+          "nome": "Diego Ramos",
+          "email": "diego@norte.example",
+          "senha": "diego-1234"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/cadastro",
+        "corpo": {
+          "nome": "Curta",
+          "email": "curta@norte.example",
+          "senha": "123"
+        }
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/me"
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/resumo"
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/conexoes"
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000002",
+          "escopos": ["CONTAS", "CARTOES"],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/resumo"
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/alertas"
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "caminho": "/transacoes?tamanho=4"
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "diego@norte.example"
+        },
+        "guardar": {
+          "convite": "token"
+        }
+      },
+      {
+        "como": {
+          "token": "{diego}"
+        },
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {}
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "outra@norte.example"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "diego@norte.example",
+          "senha": "senha-errada"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "diego@norte.example",
+          "senha": "diego-1234"
+        }
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "camila@norte.example"
+        }
+      }
+    ]
+  },
+  {
+    "nome": "aceite de quem tem conta sem conexao ativa",
+    "passos": [
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/cadastro",
+        "corpo": {
+          "nome": "Elisa Prado",
+          "email": "elisa@norte.example",
+          "senha": "elisa-1234"
+        },
+        "guardar": {
+          "elisa": "token"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "POST",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000003"
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "DELETE",
+        "caminho": "/espaco/membros/30000000-0000-4000-8000-000000000003"
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "POST",
+        "caminho": "/espaco/convites",
+        "corpo": {
+          "email": "elisa@norte.example"
+        },
+        "guardar": {
+          "convite": "token"
+        }
+      },
+      {
+        "como": "camila",
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {}
+      },
+      {
+        "como": {
+          "token": "{elisa}"
+        },
+        "metodo": "POST",
+        "caminho": "/convites/{convite}/aceitar",
+        "corpo": {},
+        "guardar": {
+          "elisaNova": "token"
+        }
+      },
+      {
+        "como": {
+          "token": "{elisaNova}"
+        },
+        "caminho": "/me"
+      },
+      {
+        "como": {
+          "token": "{elisaNova}"
+        },
+        "caminho": "/espaco"
+      },
+      {
+        "como": {
+          "token": "{elisaNova}"
+        },
+        "caminho": "/resumo"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/privacidade/auditoria"
+      }
+    ]
+  },
+  {
+    "nome": "exclusao de conta",
+    "passos": [
+      {
+        "como": "leticia",
+        "metodo": "DELETE",
+        "caminho": "/me"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/alertas"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/espaco"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/contas"
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "leticia@norte.example",
+          "senha": "leticia-norte-demo"
+        }
+      },
+      {
+        "como": "rodrigo",
+        "metodo": "DELETE",
+        "caminho": "/me"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/usuarios"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/metricas"
+      },
+      {
+        "como": "marcos",
+        "metodo": "DELETE",
+        "caminho": "/me"
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "marcos@norte.example",
+          "senha": "marcos-norte-demo"
+        }
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/usuarios"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/metricas"
+      }
+    ]
+  },
+  {
+    "nome": "privacidade: exportacao e auditoria",
+    "passos": [
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/exportacao?formato=json"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/exportacao?formato=csv"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/exportacao?formato=pdf"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/exportacao"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/auditoria"
+      },
+      {
+        "como": "marcos",
+        "caminho": "/privacidade/auditoria?tamanho=1&pagina=2"
+      },
+      {
+        "como": "rodrigo",
+        "caminho": "/privacidade/exportacao?formato=csv"
+      }
+    ]
+  },
+  {
+    "nome": "administracao",
+    "passos": [
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/instituicoes",
+        "corpo": {
+          "nome": "Banco Aurora",
+          "tipo": "BANCO"
+        },
+        "guardar": {
+          "aurora": "id"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/instituicoes",
+        "corpo": {
+          "nome": "Sem tipo"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/instituicoes/{aurora}",
+        "corpo": {
+          "ativa": false
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/instituicoes/90000000-0000-4000-8000-000000000999",
+        "corpo": {
+          "ativa": false
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/instituicoes/10000000-0000-4000-8000-000000000002",
+        "corpo": {
+          "nome": "Banco Timbira Novo"
+        }
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/instituicoes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/instituicoes"
+      },
+      {
+        "como": "camila",
+        "caminho": "/resumo"
+      },
+      {
+        "como": "camila",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/categorias",
+        "corpo": {
+          "nome": "Pets"
+        },
+        "guardar": {
+          "pets": "id"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/categorias",
+        "corpo": {
+          "nome": "Pets"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/categorias/{pets}",
+        "corpo": {
+          "nome": "Mercado"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/categorias/{pets}",
+        "corpo": {
+          "nome": "Animais"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/categorias/20000000-0000-4000-8000-000000000001",
+        "corpo": {
+          "nome": "Comida"
+        }
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/categorias"
+      },
+      {
+        "como": "camila",
+        "caminho": "/categorias"
+      },
+      {
+        "como": "camila",
+        "caminho": "/envelopes"
+      },
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/regras-categorizacao",
+        "corpo": {
+          "categoriaId": "{pets}",
+          "padraoDescricao": "petshop",
+          "ordem": 5
+        },
+        "guardar": {
+          "regra": "id"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "POST",
+        "caminho": "/admin/regras-categorizacao",
+        "corpo": {
+          "categoriaId": "90000000-0000-4000-8000-000000000999",
+          "padraoDescricao": "x",
+          "ordem": 1
+        }
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/regras-categorizacao"
+      },
+      {
+        "como": "admin",
+        "metodo": "DELETE",
+        "caminho": "/admin/regras-categorizacao/{regra}"
+      },
+      {
+        "como": "admin",
+        "metodo": "DELETE",
+        "caminho": "/admin/regras-categorizacao/{regra}"
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/30000000-0000-4000-8000-000000000004",
+        "corpo": {
+          "plano": "NORTE_PLUS"
+        }
+      },
+      {
+        "como": "marcos",
+        "metodo": "POST",
+        "caminho": "/conexoes",
+        "corpo": {
+          "instituicaoId": "10000000-0000-4000-8000-000000000002",
+          "escopos": ["CONTAS"],
+          "prazoMeses": 12
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/30000000-0000-4000-8000-000000000004",
+        "corpo": {
+          "plano": "FREE"
+        }
+      },
+      {
+        "como": "marcos",
+        "caminho": "/conexoes"
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/30000000-0000-4000-8000-000000000004",
+        "corpo": {}
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/30000000-0000-4000-8000-000000000005",
+        "corpo": {
+          "plano": "FREE"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/90000000-0000-4000-8000-000000000999",
+        "corpo": {
+          "status": "BLOQUEADO"
+        }
+      },
+      {
+        "como": "admin",
+        "metodo": "PATCH",
+        "caminho": "/admin/usuarios/30000000-0000-4000-8000-000000000004",
+        "corpo": {
+          "status": "BLOQUEADO"
+        }
+      },
+      {
+        "como": "marcos",
+        "caminho": "/resumo"
+      },
+      {
+        "como": null,
+        "metodo": "POST",
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "marcos@norte.example",
+          "senha": "marcos-norte-demo"
+        }
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/usuarios?tamanho=10"
+      },
+      {
+        "como": "admin",
+        "caminho": "/admin/metricas"
+      },
+      {
+        "como": "camila",
+        "caminho": "/admin/usuarios"
+      }
+    ]
+  }
+]

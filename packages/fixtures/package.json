@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./contrato": {
+      "types": "./dist/contrato/executar.d.ts",
+      "default": "./dist/contrato/executar.js"
     }
   },
   "files": [
