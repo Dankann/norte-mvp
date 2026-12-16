@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: norte
+      POSTGRES_PASSWORD: norte
+      POSTGRES_DB: norte
+    ports:
+      - '5432:5432'
+    volumes:
+      - norte-db:/var/lib/postgresql/data
+
+volumes:
+  norte-db:

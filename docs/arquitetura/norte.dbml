@@ -1,0 +1,208 @@
+Project norte {
+  database_type: 'PostgreSQL'
+  Note: 'Norte - MVP web. Modelo de dados da pratica de arquitetura (Aula 1).'
+}
+
+Enum papel_sistema {
+  USUARIO
+  ADMIN
+}
+
+Enum status_usuario {
+  ATIVO
+  BLOQUEADO
+}
+
+Enum plano {
+  FREE
+  NORTE_PLUS
+}
+
+Enum papel_espaco {
+  TITULAR
+  SEGUNDO_TITULAR
+}
+
+Enum status_convite {
+  PENDENTE
+  ACEITO
+  EXPIRADO
+}
+
+Enum tipo_instituicao {
+  BANCO
+  CARTEIRA
+  CORRETORA
+}
+
+Enum status_conexao {
+  ATIVA
+  REVOGADA
+  EXPIRADA
+}
+
+Enum tipo_conta {
+  CORRENTE
+  POUPANCA
+  CARTAO
+  INVESTIMENTO
+}
+
+Enum tipo_transacao {
+  ENTRADA
+  SAIDA
+}
+
+Enum status_fatura {
+  ABERTA
+  FECHADA
+  PAGA
+}
+
+Enum tipo_alerta {
+  FATURA
+  ENVELOPE
+  VENCIMENTO
+}
+
+Table usuario {
+  id uuid [pk]
+  nome varchar [not null]
+  email varchar [not null, unique]
+  senha_hash varchar [not null]
+  papel_sistema papel_sistema [not null, default: 'USUARIO']
+  status status_usuario [not null, default: 'ATIVO']
+  criado_em timestamp [not null]
+}
+
+Table espaco {
+  id uuid [pk]
+  nome varchar [not null]
+  plano plano [not null, default: 'FREE']
+  criado_em timestamp [not null]
+}
+
+Table membro_espaco {
+  espaco_id uuid [not null, ref: > espaco.id]
+  usuario_id uuid [not null, unique, ref: - usuario.id, note: 'cada usuario participa de um unico espaco']
+  papel papel_espaco [not null]
+
+  indexes {
+    (espaco_id, usuario_id) [pk]
+  }
+}
+
+Table convite {
+  id uuid [pk]
+  espaco_id uuid [not null, ref: > espaco.id]
+  email varchar [not null]
+  token varchar [not null, unique]
+  status status_convite [not null, default: 'PENDENTE']
+  expira_em timestamp [not null]
+}
+
+Table instituicao {
+  id uuid [pk]
+  nome varchar [not null]
+  tipo tipo_instituicao [not null]
+  ativa boolean [not null, default: true]
+}
+
+Table conexao {
+  id uuid [pk]
+  espaco_id uuid [not null, ref: > espaco.id]
+  usuario_id uuid [not null, ref: > usuario.id, note: 'quem deu o consentimento']
+  instituicao_id uuid [not null, ref: > instituicao.id]
+  escopos varchar [not null]
+  status status_conexao [not null, default: 'ATIVA']
+  consentido_em timestamp [not null]
+  expira_em timestamp [not null]
+  ultima_sinc_em timestamp
+}
+
+Table conta {
+  id uuid [pk]
+  conexao_id uuid [not null, ref: > conexao.id]
+  tipo tipo_conta [not null]
+  apelido varchar [not null]
+  saldo decimal(14,2) [not null]
+  limite decimal(14,2) [note: 'so para CARTAO']
+  dia_fechamento int [note: 'so para CARTAO']
+  dia_vencimento int [note: 'so para CARTAO']
+}
+
+Table fatura {
+  id uuid [pk]
+  conta_id uuid [not null, ref: > conta.id]
+  fechamento date [not null]
+  vencimento date [not null]
+  valor_parcial decimal(14,2) [not null]
+  status status_fatura [not null, default: 'ABERTA']
+}
+
+Table categoria {
+  id uuid [pk]
+  nome varchar [not null, unique]
+}
+
+Table transacao {
+  id uuid [pk]
+  conta_id uuid [not null, ref: > conta.id]
+  categoria_id uuid [ref: > categoria.id]
+  fatura_id uuid [ref: > fatura.id]
+  data date [not null]
+  descricao varchar [not null]
+  valor decimal(14,2) [not null]
+  tipo tipo_transacao [not null]
+  parcela_atual int
+  parcelas_total int
+  categoria_manual boolean [not null, default: false, note: 'categoria definida pelo usuario nao e sobrescrita']
+
+  indexes {
+    (conta_id, data)
+  }
+}
+
+Table regra_categorizacao {
+  id uuid [pk]
+  categoria_id uuid [not null, ref: > categoria.id]
+  padrao_descricao varchar [not null]
+}
+
+Table recorrencia {
+  id uuid [pk]
+  espaco_id uuid [not null, ref: > espaco.id]
+  conta_id uuid [not null, ref: > conta.id]
+  descricao varchar [not null]
+  valor_estimado decimal(14,2) [not null]
+  dia_previsto int [not null]
+}
+
+Table envelope {
+  id uuid [pk]
+  espaco_id uuid [not null, ref: > espaco.id]
+  categoria_id uuid [not null, ref: > categoria.id]
+  mes char(7) [not null, note: 'AAAA-MM']
+  limite decimal(14,2) [not null]
+
+  indexes {
+    (espaco_id, categoria_id, mes) [unique]
+  }
+}
+
+Table alerta {
+  id uuid [pk]
+  espaco_id uuid [not null, ref: > espaco.id]
+  tipo tipo_alerta [not null]
+  mensagem varchar [not null]
+  lido boolean [not null, default: false]
+  criado_em timestamp [not null]
+}
+
+Table registro_auditoria {
+  id uuid [pk]
+  usuario_id uuid [not null, ref: > usuario.id]
+  acao varchar [not null]
+  detalhe varchar
+  criado_em timestamp [not null]
+}

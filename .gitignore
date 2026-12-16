@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+apps/api/src/generated
+TIME-LOG.md
+.DS_Store
+*.log

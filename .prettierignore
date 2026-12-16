@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+package-lock.json
+.ai
+prompts
+docs
+PROGRESSO.md
+TIME-LOG.md

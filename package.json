@@ -1,0 +1,37 @@
+{
+  "name": "norte",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:packages": "npm run build -w @norte/domain && npm run build -w @norte/fixtures",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run db:migrate -w @norte/api",
+    "db:seed": "npm run db:seed -w @norte/api",
+    "db:reset": "npm run db:reset -w @norte/api",
+    "dev": "npm run build:packages && concurrently -n api,web -c blue,green \"npm run dev -w @norte/api\" \"npm run dev -w @norte/web\"",
+    "dev:demo": "npm run build:packages && npm run dev:demo -w @norte/web",
+    "build": "npm run build:packages && npm run build -w @norte/api && npm run build -w @norte/web",
+    "build:demo": "npm run build:packages && npm run build:demo -w @norte/web",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:packages && npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
