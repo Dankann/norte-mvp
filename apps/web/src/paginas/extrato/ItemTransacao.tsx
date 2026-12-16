@@ -2,7 +2,7 @@ import type { CategoriaResposta, TransacaoResposta } from '@norte/domain';
 import { CampoSelecao } from '../../componentes/CampoSelecao';
 import { SeloStatus } from '../../componentes/SeloStatus';
 import { ValorDinheiro } from '../../componentes/ValorDinheiro';
-import { formatarData } from './formatacao';
+import { formatarData } from '../../componentes/formatarDatas';
 
 export interface ItemTransacaoProps {
   transacao: TransacaoResposta;

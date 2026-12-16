@@ -15,7 +15,7 @@ import { Cartao } from '../../componentes/Cartao';
 import { ConteudoDaConsulta } from '../../componentes/ConteudoDaConsulta';
 import { SeloStatus, type TomSelo } from '../../componentes/SeloStatus';
 import { ROTULO_PLANO } from '../../componentes/rotulos';
-import { formatarDiaDoInstante } from '../extrato/formatacao';
+import { formatarDataDoInstante } from '../../componentes/formatarDatas';
 import { FormularioConvite } from './FormularioConvite';
 import { ItemMembro } from './ItemMembro';
 import { LinkConvite } from './LinkConvite';
@@ -35,7 +35,7 @@ function ItemConvite({ convite, mostrarLink }: { convite: ConviteResposta; mostr
           <p className="font-medium break-all text-slate-900">{convite.email}</p>
           <p className="text-sm text-slate-600">
             {convite.status === 'PENDENTE' ? 'Vale até' : 'Validade'}{' '}
-            {formatarDiaDoInstante(convite.expiraEm)}
+            {formatarDataDoInstante(convite.expiraEm)}
           </p>
         </div>
         <SeloStatus tom={status.tom}>{status.rotulo}</SeloStatus>

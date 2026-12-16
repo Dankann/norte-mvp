@@ -5,7 +5,7 @@ import { useAlterarInstituicao } from '../../api/useAdmin';
 import { Botao } from '../../componentes/Botao';
 import { SeloStatus } from '../../componentes/SeloStatus';
 import { FormularioEdicaoInstituicao } from './FormularioEdicaoInstituicao';
-import { ROTULO_TIPO_INSTITUICAO } from './rotulos';
+import { ROTULO_TIPO_INSTITUICAO } from '../../componentes/rotulos';
 
 export function ItemInstituicao({ instituicao }: { instituicao: InstituicaoResposta }) {
   const alterar = useAlterarInstituicao();
