@@ -764,6 +764,91 @@ A tela de conexões fixa o relógio só para `Date` (`vi.useFakeTimers({ toFake:
 
 O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo o fluxo "conectar a quarta instituição da Camila e ver o painel mudar": entrar como Camila, conectar a Carteira Trocado pela tela, ver o saldo consolidado e o livre para gastar mudarem no painel e rodar `npm run db:seed` de novo. O fluxo está coberto com `fetch` simulado nos testes de conexões.
 
+## Etapa 7, telas secundárias
+
+Extrato, envelopes, espaço e convite, central de privacidade e administração. Foram feitas em paralelo com as telas prioritárias, em outra sessão, sem mexer em `componentes/`, `api/`, `rotas.tsx` nem `testes/`.
+
+Commits: `c131a46` (extrato), `5147934` (envelopes), `a721ccd` (administração), `85ed6df` (espaço e convite), `8eb513a` (privacidade), `5270155` (troca dos auxiliares de data e de rótulo pelos compartilhados), `d7386ec` (rótulo do link do convite em 360 px) e o deste registro.
+
+### O que foi entregue
+
+| Tela | Conteúdo |
+|---|---|
+| Extrato (`paginas/extrato`) | Lista paginada de 20 em 20 com data, descrição, conta, instituição, categoria e valor. Entrada e saída têm o rótulo escrito, o sinal e a cor de texto do token. Selo "Parcela n/total" e selo "Categoria manual". Filtros por busca `q`, conta, categoria, `de` e `ate`, aplicados ao enviar e com volta à página 1; período invertido é recusado antes de chamar a API. Cada transação tem um seletor de categoria que envia `PATCH /transacoes/{id}` na troca, com aviso de sucesso ou com a mensagem da API |
+| Envelopes (`paginas/envelopes`) | Seletor de mês (`AAAA-MM`, padrão no mês corrente por `obterHoje` e `obterMes`, botões de mês anterior e seguinte por `somarMeses`) e o título com o mês por extenso. Cada envelope mostra consumo, limite, percentual escrito, selo da faixa e barra com `role="progressbar"`. A cor sai de `obterMaiorFaixaPorPercentual`: verde abaixo de 70, âmbar em 70 e 90, vermelho em 100. Criar (categoria, mês, limite em reais), alterar o limite em linha e excluir com confirmação. O 409 de duplicado aparece com a mensagem da API |
+| Espaço (`paginas/espaco`) | Nome e plano, membros com papel e marca "(você)", convites com status e validade. O titular de um espaço Norte+ convida por e-mail e vê o link do convite pendente, com botão de copiar. No Free aparece a indicação do Norte+ no lugar do formulário, e um `LIMITE_PLANO` vindo da API mostra a mesma indicação com a mensagem. Com dois membros ou com convite pendente o formulário dá lugar a uma frase que explica o motivo. O segundo titular não vê convidar nem remover. Remover o segundo titular pede confirmação que explica a revogação das conexões dele e o espaço Free novo |
+| Aceite de convite (`paginas/convite`) | Rota pública `/convite/:token`. Sem sessão: nome e senha (mínimo de `TAMANHO_MINIMO_SENHA`, por `validarSenha`) e o link "Entre para aceitar", que volta ao convite depois do login. Com sessão: mostra quem está aceitando, avisa que o espaço atual será apagado e aceita com corpo vazio. 404, 409 e 403 aparecem com um título próprio e a mensagem da API. No sucesso o hook guarda o token novo e a tela vai para o painel do espaço compartilhado |
+| Privacidade (`paginas/privacidade`) | Consentimentos com instituição, escopos, quem consentiu, data do consentimento, validade e status. Revogar só para quem consentiu, com confirmação que explica a R5; para o outro membro aparece quem pode revogar. Exportar em JSON e em CSV. Trilha de auditoria paginada com ação, detalhe, quem ("uma conta excluída" quando o usuário é nulo) e data e hora. Excluir a conta pede que se digite EXCLUIR e explica o efeito da R15 para o caso de quem está na sessão, decidido por `decidirExclusaoConta` com a quantidade de membros de `GET /espaco`. Depois da exclusão a tela vai para o login |
+| Administração (`paginas/admin`) | Métricas em texto (usuários, conexões por instituição e taxa de categorização automática). Usuários paginados, sem dado financeiro, com bloquear e desbloquear e com o plano do espaço; a mensagem de erro da API, como o 409 de administrador, aparece no próprio usuário. Instituições com criar, editar, ativar e desativar. Categorias com criar e editar. Regras na ordem de `ordem`, com criar e excluir com confirmação |
+
+Todas as telas têm carregando, vazio e erro com "Tentar de novo" pelo `ConteudoDaConsulta`.
+
+Auxiliares dentro das pastas das telas, usados por mais de uma delas: `envelopes/Confirmacao.tsx` (confirmação em linha para ações destrutivas, com foco ao abrir), `extrato/Paginacao.tsx` (anterior e próxima para respostas paginadas), `envelopes/valorEmReais.ts` (lê "1.200,50" e devolve centavos inteiros por `converterDecimalEmCentavos`) e `privacidade/formatarDataHora.ts`.
+
+### Testes
+
+| Arquivo | O que confere |
+|---|---|
+| `extrato/PaginaExtrato.test.tsx` | Lista com rótulo de entrada e saída, sinal, cor, parcela e categoria manual; erro ao carregar; reclassificar envia `PATCH` com `{ categoriaId }`; erro ao reclassificar; filtros na consulta; período invertido |
+| `envelopes/PaginaEnvelopes.test.tsx` | Envelope em 92% com o percentual escrito, a faixa em texto e a barra de atenção; 109% com a barra de saída; erro ao carregar; criar envia `limiteCentavos` 120050 para "1.200,50"; 409 de duplicado; limite inválido não chama a API; alterar envia `PATCH`; excluir só depois da confirmação |
+| `envelopes/valorEmReais.test.ts` | Conversão de reais digitados em centavos e recusa de texto inválido |
+| `espaco/PaginaEspaco.test.tsx` | Nome, plano, membros, convites e validade; erro ao carregar; segundo titular sem convidar nem remover; link do convite depois de criar; Free com a indicação do Norte+; `LIMITE_PLANO` da API; remoção só depois da confirmação |
+| `convite/PaginaConvite.test.tsx` | Formulário sem sessão; senha curta não chama a API; aceite com nome e senha guarda o token e abre o painel; 404 e 409 com a mensagem; aceite com sessão envia corpo vazio; 403 com a mensagem |
+| `privacidade/PaginaPrivacidade.test.tsx` | Consentimentos e auditoria; erro ao carregar; revogar só para quem consentiu e com confirmação; exportar CSV; exclusão exige digitar a confirmação, chama `DELETE /me`, apaga o token e abre o login; texto da R15 com outro membro |
+| `admin/PaginaAdmin.test.tsx` | Métricas em texto e usuários; erro nas métricas; alterar plano envia só `{ plano }`; 409 ao lado do usuário; bloquear e desbloquear; desativar instituição; criar instituição com validação; editar categoria; criar regra com `ordem` inteira; excluir regra com confirmação |
+
+São 61 testes nos 7 arquivos destas telas.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: api 197 (Jest), web 107 (17 arquivos, com os da outra sessão), domain 269, fixtures 87 |
+| `npm run build` | Passou |
+| `npx prettier --check .` | Sem diferença |
+| `docker info` (uma vez, 15 s de limite) | Sem resposta do daemon |
+| Navegador, 360 px e 1280 px | Vite na porta 5174, com o `fetch` da página trocado por respostas fixas. Extrato, envelopes, espaço, privacidade, aceite de convite e administração sem rolagem horizontal nas duas larguras. A primeira conferência achou rolagem no espaço em 360 px: o rótulo do link levava o e-mail convidado, que não quebra linha. O rótulo passou a ser "Link do convite". O processo do Vite foi encerrado |
+
+### Decisões
+
+**Link do convite.** A tela monta o endereço com `useHref('/convite/<token>')` sobre `window.location.href`. No roteador por hash o resultado é `#/convite/<token>`, então o link vale no modo demonstração em qualquer subcaminho, sem a tela ler o modo. O link só aparece para o titular e só para o convite pendente.
+
+**Convite no plano Free.** A tela usa `permitirConvite` do domínio para mostrar a indicação do Norte+ antes de qualquer chamada, com `MENSAGEM_LIMITE_CONVITE`. O `LIMITE_PLANO` da API também é tratado, para o caso de o plano mudar com a tela aberta.
+
+**Limite em reais.** O campo aceita "800", "800,5", "1.200,00" e "1200.00". O texto vira o formato decimal do banco e passa por `converterDecimalEmCentavos`, sem ponto flutuante.
+
+**Barra do envelope.** A largura vem de `style={{ width }}` com o percentual limitado a 100, porque um valor que muda com a API não tem classe no Tailwind sem valor arbitrário. A cor continua nas classes dos tokens.
+
+**Confirmações.** Blocos em linha, como na tela de conexões, porque não há biblioteca de diálogo e o `<dialog>` modal não roda no jsdom. A exclusão de conta pede a palavra EXCLUIR digitada.
+
+**Data e hora da auditoria.** As outras datas usam `componentes/formatarDatas.ts`. A auditoria mostra também a hora, por `Intl.DateTimeFormat` com o fuso `FUSO_HORARIO` do domínio; é só apresentação de um instante que a API já devolveu.
+
+**Aceite com cadastro.** A navegação depois do aceite usa a promessa de `mutateAsync`, porque guardar o token troca o formulário de cadastro pela tela de quem tem sessão antes de o retorno da mutação rodar.
+
+**Plano do administrador.** A lista de usuários não oferece o seletor de plano para quem não tem espaço. O 409 da API aparece no próprio usuário se acontecer.
+
+### Definições que faltaram
+
+1. Formatação de data e hora para a tela. O domínio só tem a data do dia; a hora da auditoria sai de `Intl.DateTimeFormat`, como descrito nas decisões.
+2. Confirmação forte da exclusão de conta. A especificação não diz qual; escolhi digitar EXCLUIR.
+3. Cópia do link do convite sem permissão de área de transferência. A tela avisa e o link fica num campo só de leitura, que seleciona o texto ao receber o foco.
+
+### Sugestões para arquivos compartilhados
+
+Nenhum defeito impediu as telas. Ficam como sugestão para quem cuida de `componentes/`: levar `Confirmacao` e `Paginacao` para lá, porque já são usados por mais de uma tela (a de conexões tem a própria confirmação), e `formatarDataHora` para junto de `formatarDatas.ts`.
+
+### Aceites com banco pendentes
+
+O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo, com o seed:
+
+1. Extrato com as transações reais, filtros e reclassificação gravando `categoria_manual`.
+2. Envelopes da Camila (92%) e do Rodrigo (109%) com os percentuais da API, criar, alterar e excluir.
+3. Convite do Rodrigo e da Camila, link aberto em outra sessão, aceite com cadastro e com conta existente, e remoção do segundo titular.
+4. Revogação, exportação real em JSON e CSV, trilha de auditoria e exclusão de conta.
+5. Administração com o usuário admin: métricas, usuários, plano, instituições, categorias e regras.
+
 ## Pendências para as próximas etapas
 
 - Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
