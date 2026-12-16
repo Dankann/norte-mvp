@@ -34,10 +34,10 @@ No PowerShell, troque `cp` por `Copy-Item`. Antes de subir a API, abra `apps/api
 
 Com tudo no ar:
 
-| Serviço | Endereço |
-| --- | --- |
-| Web | http://localhost:5173 |
-| API | http://localhost:3100/api/v1 |
+| Serviço | Endereço                       |
+| ------- | ------------------------------ |
+| Web     | http://localhost:5173          |
+| API     | http://localhost:3100/api/v1   |
 | Swagger | http://localhost:3100/api/docs |
 
 O Swagger só liga quando `NODE_ENV` não é `production`.
@@ -48,13 +48,13 @@ As datas da carga são relativas ao dia em que o `db:seed` roda. Com o passar do
 
 São dados fictícios, só para o ambiente local. As senhas vêm de `packages/fixtures/src/usuarios.ts`.
 
-| Usuário | E-mail | Papel | Espaço | Plano | Senha |
-| --- | --- | --- | --- | --- | --- |
-| Camila Duarte | camila@norte.example | Titular | Espaço de Camila | Norte+ | `camila-norte-demo` |
-| Rodrigo Pires | rodrigo@norte.example | Titular | Espaço de Rodrigo | Norte+ | `rodrigo-norte-demo` |
-| Letícia Pires | leticia@norte.example | Segundo titular | Espaço de Rodrigo | Norte+ | `leticia-norte-demo` |
-| Marcos Leal | marcos@norte.example | Titular | Espaço de Marcos | Free | `marcos-norte-demo` |
-| Admin Norte | admin@norte.example | Administrador | Nenhum | Não se aplica | `admin-norte-demo` |
+| Usuário       | E-mail                | Papel           | Espaço            | Plano         | Senha                |
+| ------------- | --------------------- | --------------- | ----------------- | ------------- | -------------------- |
+| Camila Duarte | camila@norte.example  | Titular         | Espaço de Camila  | Norte+        | `camila-norte-demo`  |
+| Rodrigo Pires | rodrigo@norte.example | Titular         | Espaço de Rodrigo | Norte+        | `rodrigo-norte-demo` |
+| Letícia Pires | leticia@norte.example | Segundo titular | Espaço de Rodrigo | Norte+        | `leticia-norte-demo` |
+| Marcos Leal   | marcos@norte.example  | Titular         | Espaço de Marcos  | Free          | `marcos-norte-demo`  |
+| Admin Norte   | admin@norte.example   | Administrador   | Nenhum            | Não se aplica | `admin-norte-demo`   |
 
 No modo demonstração não há senha para digitar: a tela de login tem um botão "Entrar como" para cada usuário.
 
@@ -117,23 +117,23 @@ No modo demonstração, o botão "Reiniciar demonstração", fixo no canto da te
 
 Todos rodam na raiz.
 
-| Comando | O que faz |
-| --- | --- |
-| `npm install` | Instala as dependências e gera o client do Prisma |
-| `npm ci` | Instalação limpa a partir do `package-lock.json` |
-| `npm run lint` | ESLint, sem aviso permitido |
-| `npm run typecheck` | Checagem de tipos dos quatro workspaces |
-| `npm test` | Testes de todos os workspaces |
-| `npm run build` | Build dos pacotes, da API e do web |
-| `npm run build:demo` | Build estático do modo demonstração |
-| `npm run build:packages` | Compila `@norte/domain` e `@norte/fixtures` |
-| `npm run format` | Prettier |
-| `npm run db:up` | Sobe o banco (`docker compose up -d db`) |
-| `npm run db:migrate` | Aplica as migrações |
-| `npm run db:seed` | Apaga e popula os dados |
-| `npm run db:reset` | Recria o banco e popula de novo |
-| `npm run dev` | API e web juntos |
-| `npm run dev:demo` | Web no modo demonstração |
+| Comando                  | O que faz                                         |
+| ------------------------ | ------------------------------------------------- |
+| `npm install`            | Instala as dependências e gera o client do Prisma |
+| `npm ci`                 | Instalação limpa a partir do `package-lock.json`  |
+| `npm run lint`           | ESLint, sem aviso permitido                       |
+| `npm run typecheck`      | Checagem de tipos dos quatro workspaces           |
+| `npm test`               | Testes de todos os workspaces                     |
+| `npm run build`          | Build dos pacotes, da API e do web                |
+| `npm run build:demo`     | Build estático do modo demonstração               |
+| `npm run build:packages` | Compila `@norte/domain` e `@norte/fixtures`       |
+| `npm run format`         | Prettier                                          |
+| `npm run db:up`          | Sobe o banco (`docker compose up -d db`)          |
+| `npm run db:migrate`     | Aplica as migrações                               |
+| `npm run db:seed`        | Apaga e popula os dados                           |
+| `npm run db:reset`       | Recria o banco e popula de novo                   |
+| `npm run dev`            | API e web juntos                                  |
+| `npm run dev:demo`       | Web no modo demonstração                          |
 
 Testes por workspace:
 
@@ -148,25 +148,25 @@ Os pacotes `@norte/domain` e `@norte/fixtures` são compilados para `dist`. Os s
 
 ## Portas
 
-| Serviço | Porta |
-| --- | --- |
-| API (`/api/v1`, Swagger em `/api/docs`) | 3100 |
-| Web (Vite) | 5173 |
-| Banco (PostgreSQL) | 5433 no host, mapeada para a 5432 do contêiner |
+| Serviço                                 | Porta                                          |
+| --------------------------------------- | ---------------------------------------------- |
+| API (`/api/v1`, Swagger em `/api/docs`) | 3100                                           |
+| Web (Vite)                              | 5173                                           |
+| Banco (PostgreSQL)                      | 5433 no host, mapeada para a 5432 do contêiner |
 
 O Vite usa a 5173 com `strictPort`: se ela estiver ocupada, o comando falha em vez de trocar de porta.
 
 ## Estrutura do repositório
 
-| Pasta | Pacote | Conteúdo |
-| --- | --- | --- |
-| `apps/api` | `@norte/api` | API NestJS com Prisma e PostgreSQL |
-| `apps/web` | `@norte/web` | Frontend React, Vite, Tailwind e MSW |
-| `packages/domain` | `@norte/domain` | Regras de cálculo, datas e contratos da API |
-| `packages/fixtures` | `@norte/fixtures` | Carga fictícia e cenários de contrato |
-| `.ai/` | | Especificação: regras de negócio, arquitetura, stack e padrões |
-| `docs/arquitetura/` | | Contexto de arquitetura e modelo de dados |
-| `.github/workflows/` | | Workflow de integração contínua e publicação |
+| Pasta                | Pacote            | Conteúdo                                                       |
+| -------------------- | ----------------- | -------------------------------------------------------------- |
+| `apps/api`           | `@norte/api`      | API NestJS com Prisma e PostgreSQL                             |
+| `apps/web`           | `@norte/web`      | Frontend React, Vite, Tailwind e MSW                           |
+| `packages/domain`    | `@norte/domain`   | Regras de cálculo, datas e contratos da API                    |
+| `packages/fixtures`  | `@norte/fixtures` | Carga fictícia e cenários de contrato                          |
+| `.ai/`               |                   | Especificação: regras de negócio, arquitetura, stack e padrões |
+| `docs/arquitetura/`  |                   | Contexto de arquitetura e modelo de dados                      |
+| `.github/workflows/` |                   | Workflow de integração contínua e publicação                   |
 
 Toda regra de cálculo fica em `packages/domain`. A API e os handlers do modo demonstração chamam as mesmas funções.
 
