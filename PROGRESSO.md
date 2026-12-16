@@ -9,7 +9,7 @@
 | 3. `packages/fixtures` | Concluída, commit `0dd3619` |
 | 4. Base da API | Concluída, commit `ad74d8b`. `npm run db:reset` fica para o usuário rodar no terminal |
 | 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e o deste registro. Ver "Aceites com banco pendentes" |
-| 6. Base do frontend | Não iniciada |
+| 6. Base do frontend | Código concluído, aceite com banco pendente. Commits `0a5fd15` e o deste registro. Ver "Aceites com banco pendentes" da etapa 6 |
 | 7. Telas | Não iniciada |
 | 8. Modo demonstração | Não iniciada |
 | 9. Fechamento | Não iniciada |
@@ -551,9 +551,152 @@ Os números dos itens 2 e 3 já são conferidos pelos testes de `packages/fixtur
 4. Pontos das métricas do administrador, resolvidos como descrito nas decisões.
 5. Bloquear o próprio administrador não tem regra e é permitido.
 
+## Etapa 6: base do frontend
+
+### O que foi entregue
+
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| `src/estilos/index.css` | Tailwind 4 com os tokens de `standards.md` declarados uma vez no `@theme`: `marca`, `entrada`, `entrada-texto`, `atencao`, `saida`, `saida-texto`, `investimento`, `fundo`, `cartao` e o raio `rounded-cartao` de 12 px. Fonte `Inter Variable` do `@fontsource-variable/inter` como `font-sans`. Na camada `base`, o fundo da página e o foco visível em todo elemento (`:focus-visible` com contorno na cor de marca) |
+| `src/api/cliente.ts` | `requisitar` sobre `fetch`, com base em `VITE_API_URL` (padrão `/api/v1`), `Authorization: Bearer`, 204 como `undefined`, `ErroApi` com `status`, `codigo`, `mensagem` e `detalhes`, 401 que apaga o token, falha de rede como `ErroApi` de status 0. `baixarArquivo` para a exportação. `obterMensagemDeErro` e `obterErrosDeCampo` para as telas |
+| `src/api/sessao.ts` | Token em `sessionStorage` (`norte.token`), com aviso aos assinantes e o hook `useToken` (`useSyncExternalStore`) |
+| `src/api/consultas.ts` | `criarQueryClient`, as chaves das consultas e `invalidarDadosFinanceiros` |
+| `src/api/use*.ts` | Um arquivo de hooks por recurso, para todas as rotas que a etapa 7 usa (lista abaixo) |
+| `src/rotas.tsx` | Rotas públicas (`/login`, `/cadastro`), aceite por link (`/convite/:token`, aberta com ou sem sessão), rotas autenticadas e `criarRoteador` |
+| `src/componentes/` | Guardas (`RotaPublica`, `RotaAutenticada`, `RotaFinanceira`, `RotaAdmin`), `Layout`, `Navegacao`, `PerfilSessao`, `LayoutPublico`, `ErroDeRota`, os três estados e os blocos básicos (lista abaixo) |
+| `src/paginas/` | Uma pasta por tela: `login` (com `EntrarComo`), `cadastro`, `convite`, `painel`, `conexoes`, `comprometido`, `alertas`, `extrato`, `envelopes`, `espaco`, `privacidade`, `admin` |
+| `src/mocks/iniciar.ts` | `iniciarModoDemonstracao`, hoje vazia, onde a etapa 8 liga o MSW |
+| `src/main.tsx` | Chama `iniciarModoDemonstracao` por import dinâmico só quando `VITE_MODO` é `demo`, e depois monta a aplicação |
+| `vite.config.ts` | `base` relativo no modo `demo` (já vinha da etapa 1), porta 5173 fixa e o arquivo de preparo dos testes |
+| `src/testes/` | Preparo do Vitest (limpeza do DOM, da sessão e dos dublês) e apoio: `simularApi`, que troca o `fetch` por respostas fixas, e `renderizarRotas`, que monta as rotas reais num roteador em memória |
+
+Telas:
+
+- Login: e-mail e senha com `label`, validação antes de enviar, estado de envio no botão, erro da API em um aviso com a `mensagem` e, quando a API manda `detalhes`, a mensagem de cada campo junto dele. No modo demonstração aparecem antes do formulário os botões "Entrar como", um por usuário de `USUARIOS` da carga.
+- Cadastro: nome, e-mail e senha com o mínimo de `TAMANHO_MINIMO_SENHA` e `validarSenha` do domínio, com os mesmos estados.
+- Painel: esqueleto que busca `GET /me` e `GET /resumo`, com carregando, erro com "Tentar de novo", vazio sem instituição conectada, aviso de dados desatualizados quando `conexoesDesatualizadas` passa de zero, e os cartões de saldo consolidado, comprometido em 30 dias e livre para gastar.
+- As demais rotas autenticadas e o aceite de convite mostram o título e um estado vazio "em construção".
+
+Layout: barra lateral fixa a partir de 1024 px, com a marca, a navegação, o nome do usuário, o espaço, o selo do plano e o botão "Sair". Abaixo disso, uma barra no topo com a marca, o sino de alertas com a contagem e o botão de menu (`aria-label`, `aria-expanded`, `aria-controls`), que abre a mesma navegação e o perfil. A navegação dos alertas mostra a quantidade de não lidos, com o texto "não lidos" para leitor de tela. O administrador vê só "Administração".
+
+### Hooks de `src/api` para a etapa 7
+
+| Arquivo | Hook | Rota |
+|---|---|---|
+| `useAutenticacao.ts` | `useLogin`, `useCadastro` | `POST /auth/login`, `POST /auth/cadastro`. Guardam o token e limpam o cache |
+| | `useMe` | `GET /me`, só com token |
+| | `useSair` | Apaga o token e o cache |
+| `useInstituicoes.ts` | `useInstituicoes` | `GET /instituicoes` |
+| `useCategorias.ts` | `useCategorias` | `GET /categorias` |
+| `useConexoes.ts` | `useConexoes`, `useConectar`, `useSincronizar`, `useRenovar`, `useRevogar` | `GET` e `POST /conexoes`, `POST /conexoes/{id}/sincronizar`, `POST /conexoes/{id}/renovar`, `DELETE /conexoes/{id}` |
+| `useContas.ts` | `useContas` | `GET /contas` |
+| `useResumo.ts` | `useResumo` | `GET /resumo` |
+| `useComprometido.ts` | `useComprometido(dias?)` | `GET /comprometido?dias=` |
+| `useAlertas.ts` | `useAlertas(consulta)`, `useAlertasNaoLidos(ativo)`, `useMarcarAlerta` | `GET /alertas`, `PATCH /alertas/{id}` |
+| `useTransacoes.ts` | `useTransacoes(consulta)`, `useReclassificar` | `GET /transacoes` com `conta`, `categoria`, `de`, `ate`, `q`, `pagina`, `tamanho`; `PATCH /transacoes/{id}` |
+| `useEnvelopes.ts` | `useEnvelopes(mes?)`, `useCriarEnvelope`, `useAlterarEnvelope`, `useExcluirEnvelope` | `GET`, `POST`, `PATCH` e `DELETE /envelopes` |
+| `useEspaco.ts` | `useEspaco`, `useConvidar`, `useRemoverMembro`, `useAceitarConvite` | `GET /espaco`, `POST /espaco/convites`, `DELETE /espaco/membros/{usuarioId}`, `POST /convites/{token}/aceitar` |
+| `usePrivacidade.ts` | `useAuditoria(consulta)`, `useExportar`, `useExcluirConta` | `GET /privacidade/auditoria`, `GET /privacidade/exportacao?formato=` (baixa o arquivo), `DELETE /me` |
+| `useAdmin.ts` | `useAdminInstituicoes`, `useCriarInstituicao`, `useAlterarInstituicao`, `useAdminCategorias`, `useCriarCategoria`, `useAlterarCategoria`, `useRegrasCategorizacao`, `useCriarRegra`, `useExcluirRegra`, `useAdminUsuarios(consulta)`, `useAlterarUsuario`, `useMetricas` | As rotas `/admin` |
+
+Invalidações: conectar, sincronizar, renovar e revogar invalidam resumo, comprometido, envelopes, alertas, conexões, contas e transações. Reclassificar invalida as quatro primeiras e as transações. Criar, alterar e excluir envelope invalidam as quatro. Marcar alerta invalida os alertas. Convidar invalida espaço e auditoria; remover membro invalida tudo, porque as conexões do membro são revogadas. Exportar invalida a auditoria. As escritas de admin invalidam a própria lista e o que depende dela.
+
+### Componentes compartilhados para a etapa 7
+
+| Componente | Props |
+|---|---|
+| `Carregando` | `rotulo?` (`role="status"`) |
+| `EstadoVazio` | `titulo`, `descricao?`, `acao?` |
+| `EstadoErro` | `erro` (mostra a `mensagem` da API), `titulo?`, `aoTentarDeNovo?` |
+| `ConteudoDaConsulta` | `consulta` (resultado de `useQuery`), `vazio?(dados)`, `estadoVazio?`, `rotuloCarregando?`, `children(dados)`: os três estados de uma vez |
+| `Cartao` | `titulo?`, `acoes?`, `className?`, `children` |
+| `Botao` | `variante?` (`primaria`, `secundaria`, `perigo`, `fantasma`), `carregando?` e os atributos de `button` |
+| `Campo` | `rotulo`, `erro?`, `dica?` e os atributos de `input`; o `label` e as descrições são ligados por `useId` |
+| `CampoSelecao` | `rotulo`, `opcoes` (`{ valor, rotulo }`), `erro?`, `opcaoVazia?` e os atributos de `select` |
+| `SeloStatus` | `tom?` (`neutro`, `marca`, `entrada`, `atencao`, `saida`), `children`; sempre com marcador e texto |
+| `ValorDinheiro` | `centavos`, `tom?` (`automatico`, `neutro`, `entrada`, `saida`), `destaque?`, `className?`; usa `formatarReais` e, no automático, mostra negativo com sinal e em `saida-texto` |
+| `CabecalhoPagina` | `titulo`, `descricao?`, `acoes?` |
+| `Aviso` | `tom?` (`informacao`, `atencao`, `perigo`, `sucesso`), `titulo?`, `acao?`, `children`; o de perigo usa `role="alert"` |
+| `Icone` | `nome` (`menu`, `fechar`, `sino`, `sair`, `informacao`, `atencao`, `sucesso`, `erro`), `className?`; SVG decorativo |
+| `PaginaEmConstrucao` | `titulo`, `descricao`; sai quando a tela ganhar conteúdo |
+
+Também: `rotulos.ts` (`ROTULO_PLANO`, `ROTULO_PAPEL_ESPACO`) e `validacao.ts` (`validarEmail`).
+
+### Testes
+
+| Arquivo | O que confere |
+|---|---|
+| `api/cliente.test.ts` | Envia o token; sem sessão não envia `Authorization`; monta a consulta sem parâmetros vazios; 204 devolve `undefined`; o corpo de erro vira `ErroApi` com código, mensagem e detalhes; erro fora do contrato usa a mensagem padrão; 401 apaga o token |
+| `paginas/login/PaginaLogin.test.tsx` | Estado carregado (campos com `label`, tipos e link de cadastro); formulário vazio não chama a API; credencial recusada mostra a mensagem da API; login aceito guarda o token e abre o painel |
+| `rotas.test.tsx` | Sem token vai para o login sem chamar a API; administrador em rota financeira vai para `/admin`; usuário comum em `/admin` vai para o painel; token recusado pela API volta para o login |
+| `componentes/ValorDinheiro.test.tsx` | Negativo com sinal e cor `saida-texto`; positivo sem ela; tom de entrada |
+| `App.test.tsx` | Sem sessão, a aplicação abre o login. Substitui o teste provisório da etapa 1, que conferia o texto do esqueleto |
+
+Os testes não usam rede: `simularApi` troca o `fetch` global e falha se a tela chamar uma rota não prevista.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 269, fixtures 87, api 197 (Jest), web 19 (5 arquivos) |
+| `npm run build` | Passou. O bundle do web tem um só arquivo JS; `EntrarComo` e `mocks/iniciar` não entram |
+| `npm run build:demo` | Passou. `index.html` com `./assets/...` e os pedaços separados de `EntrarComo` e `mocks/iniciar` |
+| `npx prettier --check .` | Sem diferença |
+| `docker info` (uma vez, 15 s de limite) | Sem resposta do daemon |
+| `npm run dev` | API na 3100 (sobe sem banco) e web na 5173, sem erro no console do Vite. `http://localhost:5173` respondeu 200 e `main.tsx`, `rotas.tsx` e o CSS foram servidos. O processo foi encerrado |
+| `npm run dev:demo` | Web na 5173 em modo `demo`, sem erro no console do Vite. Abre em `/#/login` com os cinco botões "Entrar como". O processo foi encerrado |
+| Navegador, modo completo, 360 px | Login sem rolagem horizontal (`scrollWidth` 360), fonte Inter aplicada, foco visível. Login enviado à API sem banco mostrou "Não foi possível entrar." com a mensagem de erro interno da API, o que confirma CORS e a conversão do erro |
+| Navegador, área logada, 360 px e 1280 px | Conferida com o `fetch` da página trocado no console por respostas fixas, só para ver o layout sem banco: barra do topo com sino e contagem, menu compacto com navegação e "Sair" em 360 px; barra lateral e três cartões em 1280 px; livre negativo com sinal e em vermelho de texto; sem rolagem horizontal nas duas larguras. "Sair" apagou o token e voltou para o login |
+
+### Decisões
+
+**Roteador.** Data router do React Router 7: `createBrowserRouter` no modo completo e `createHashRouter` no `demo`, os dois com a mesma lista `rotas`, que os testes montam com `createMemoryRouter`. O `RouterProvider` vem de `react-router`, e não de `react-router/dom` (ver dificuldades).
+
+**Onde ficam as diferenças de modo.** Só em três lugares, cada um com a comparação literal `import.meta.env.VITE_MODO === 'demo'`: `main.tsx` (MSW), `criarRoteador` em `rotas.tsx` e `PaginaLogin` (botões "Entrar como"). A comparação literal permite ao Vite descartar o ramo do outro modo: no build completo não entram o MSW, a tela "Entrar como" nem a carga dos usuários. Hooks, cliente e demais telas não leem o modo.
+
+**"Entrar como".** Cada botão chama `useLogin` com o e-mail e a senha de demonstração do usuário da carga. No modo demonstração o handler de `POST /auth/login` da etapa 8 responde o token `demo.<usuarioId>`; a tela não monta o token por conta própria e continua sem saber como o login é resolvido.
+
+**Tokens.** Nomes do `@theme` iguais aos de `standards.md`, sem acento: `bg-marca`, `text-entrada-texto`, `bg-atencao`, `text-saida-texto`, `bg-investimento`, `bg-fundo`, `bg-cartao`, `rounded-cartao`. Neutros pela escala `slate`. O âmbar só aparece em marcador, borda, ícone e fundo; o texto do selo de atenção é `slate-800`. O botão de perigo usa `saida-texto` como fundo, porque o branco sobre `#E5484D` não chega a 4,5:1.
+
+**Sessão.** O token fica em `sessionStorage` e as mudanças avisam os assinantes. `RotaAutenticada` lê o token por `useToken`, então um 401 em qualquer chamada apaga o token e a própria guarda leva ao login, sem o cliente HTTP conhecer o roteador. Entrar, cadastrar e aceitar convite limpam o cache do TanStack Query antes de guardar o token novo, para um usuário não ver dado do anterior; sair limpa o cache depois de apagar o token.
+
+**Papel do usuário na guarda.** `RotaFinanceira` e `RotaAdmin` decidem pelo `papelSistema` de `GET /me`, e não pelo payload do JWT, porque o token do modo demonstração (`demo.<usuarioId>`) não tem payload.
+
+**Contagem de não lidos.** A API não tem contagem própria. `useAlertasNaoLidos` lê a primeira página de `GET /alertas` com `tamanho` 100 e conta os não lidos. Um espaço tem poucos alertas (3, 4 e 1 na carga), então a página basta.
+
+**Endereço da API.** `VITE_API_URL`, com `/api/v1` quando a variável falta. O `.env` local do web foi criado a partir do `.env.example`, fora do git.
+
+**Repetição de consultas.** Erro 4xx não é repetido; falha de rede e 5xx têm mais uma tentativa. Mutações não repetem.
+
+### Dificuldades com as versões
+
+- **`react-router/dom` no Vitest.** Com o `RouterProvider` de `react-router/dom`, o Vitest carregou duas cópias do contexto do roteador e `useRouteError` acusou "must be used within a data router". O `RouterProvider` de `react-router` não tem o problema; a diferença do pacote `/dom` é só o `flushSync`, que o projeto não usa.
+- **Constante de modo entre módulos.** A primeira versão exportava `MODO_DEMO` de um módulo `modo.ts`. O build do Vite 8 não dobrou a constante entre módulos, e os pedaços de `EntrarComo` e do MSW apareceram no build completo. A comparação literal nos três lugares resolveu.
+- Tailwind 4 (`@theme`, `@apply` na camada `base`), TanStack Query 5 e Vitest 5 funcionaram como na documentação, sem ajuste.
+
+### Definições que faltaram
+
+1. Contagem de alertas não lidos. Não há rota nem campo para isso; a contagem sai da primeira página, como descrito nas decisões.
+2. Endereço da API no modo demonstração. `VITE_API_URL` é do modo completo. Como o Vite também lê o `.env` no modo `demo`, o endereço local pode aparecer lá; os handlers da etapa 8 devem casar o caminho com qualquer origem (`*/api/v1/...`).
+3. Tela de cadastro sem confirmação de senha. A especificação pede só `{ nome, email, senha }`; não criei campo extra.
+
+### Aceites com banco pendentes
+
+O Docker não respondeu (`docker info` uma vez, sem resposta em 15 s) e, por instrução, não foi iniciado. Ficou sem conferir:
+
+1. `npm run db:up`, `npm run db:migrate` e `npm run db:seed`.
+2. Login pelo modo completo com um usuário de demonstração, pela tela e por `POST /auth/login`, e a página autenticada com os dados reais do seed.
+3. Conferência visual da área logada com dados reais em 360 px e em 1280 px. O layout já foi conferido nas duas larguras com respostas fixas no navegador.
+4. Login do administrador indo para `/admin` e sem acesso às rotas financeiras, com o banco.
+
 ## Pendências para as próximas etapas
 
 - Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
+- Etapa 6: os aceites com banco listados na seção da etapa 6.
+- Etapa 7: trocar `PaginaEmConstrucao` pelo conteúdo de cada tela, inclusive o aceite de convite.
+- Etapa 8: registrar o MSW em `src/mocks/iniciar.ts` e responder `POST /auth/login` com `demo.<usuarioId>` para os botões "Entrar como".
 - Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.
 - O modo demonstração (etapa 8) precisa gerar `public/mockServiceWorker.js` com o MSW 3.
 - Os avisos do Node sobre `--experimental-vm-modules` no Jest continuarão até a API deixar o Jest ou o Node tornar o recurso estável.
