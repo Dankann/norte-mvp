@@ -6,7 +6,9 @@ import {
   criarJanela,
   estaNaJanela,
   FUSO_HORARIO,
+  limitarDiaAoMesCorrente,
   listarOcorrenciasDoDia,
+  obterDiaDoMes,
   obterHoje,
   obterMes,
   obterUltimoDiaDoMes,
@@ -248,5 +250,32 @@ describe('instantes', () => {
     expect(verificarInstantePassado('2026-12-15T10:00:00.000Z', '2026-12-15T10:00:00.000Z')).toBe(
       false,
     );
+  });
+});
+
+describe('dia do mes', () => {
+  it('le o dia do mes de uma data', () => {
+    expect(obterDiaDoMes('2027-01-02')).toBe(2);
+    expect(obterDiaDoMes('2028-02-29')).toBe(29);
+  });
+
+  it('limita o dia do mes corrente a hoje: com hoje no dia 15, o dia 24 vira o dia 15', () => {
+    expect(limitarDiaAoMesCorrente('2026-12-15', 24)).toBe('2026-12-15');
+    expect(limitarDiaAoMesCorrente('2026-12-15', 6)).toBe('2026-12-06');
+  });
+
+  it('no dia 1 todo dia do mes corrente vira o dia 1', () => {
+    expect(limitarDiaAoMesCorrente('2027-03-01', 31)).toBe('2027-03-01');
+  });
+
+  it('no ultimo dia de fevereiro mantem o dia que existe no mes', () => {
+    expect(limitarDiaAoMesCorrente('2027-02-28', 31)).toBe('2027-02-28');
+    expect(limitarDiaAoMesCorrente('2028-02-29', 29)).toBe('2028-02-29');
+  });
+
+  it('recusa dia fora de 1 a 31', () => {
+    expect(() => limitarDiaAoMesCorrente('2026-12-15', 0)).toThrow(RangeError);
+    expect(() => limitarDiaAoMesCorrente('2026-12-15', 32)).toThrow(RangeError);
+    expect(() => limitarDiaAoMesCorrente('2026-12-15', 2.5)).toThrow(RangeError);
   });
 });

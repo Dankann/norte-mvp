@@ -1,0 +1,757 @@
+{
+  "instituicao": "timbira",
+  "cargaPadrao": {
+    "contas": [
+      { "chave": "conta", "tipo": "CORRENTE", "apelido": "Conta Timbira", "saldoCentavos": 98000 },
+      {
+        "chave": "cartao",
+        "tipo": "CARTAO",
+        "apelido": "Cartão Timbira",
+        "saldoCentavos": 34560,
+        "limiteCentavos": 250000
+      }
+    ],
+    "faturas": [
+      {
+        "chave": "aberta",
+        "conta": "cartao",
+        "status": "ABERTA",
+        "valorParcialCentavos": 34560,
+        "fechamento": { "diasAPartirDeHoje": 8 },
+        "vencimento": { "diasAPartirDeHoje": 15 }
+      },
+      {
+        "chave": "paga",
+        "conta": "cartao",
+        "status": "PAGA",
+        "valorParcialCentavos": 41000,
+        "fechamento": { "diasAPartirDeHoje": -22 },
+        "vencimento": { "diasAPartirDeHoje": -15 }
+      }
+    ],
+    "transacoes": [
+      {
+        "idExterno": "padrao-conta-01",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": 0 },
+        "descricao": "Salário Lumen Tecnologia",
+        "valorCentavos": 380000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-conta-02",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -28 },
+        "descricao": "Salário Lumen Tecnologia",
+        "valorCentavos": 380000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-conta-03",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -56 },
+        "descricao": "Salário Lumen Tecnologia",
+        "valorCentavos": 380000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-conta-04",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -84 },
+        "descricao": "Salário Lumen Tecnologia",
+        "valorCentavos": 380000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-conta-05",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -7 },
+        "descricao": "Condomínio Edifício Aurora",
+        "valorCentavos": 52000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "moradia"
+      },
+      {
+        "idExterno": "padrao-conta-06",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -18 },
+        "descricao": "Pix recebido Marta",
+        "valorCentavos": 12000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-conta-07",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -46 },
+        "descricao": "Drogaria Vida",
+        "valorCentavos": 3870,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "saude"
+      },
+      {
+        "idExterno": "padrao-conta-08",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": -66 },
+        "descricao": "Hortifruti Verde Vale",
+        "valorCentavos": 6450,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "mercado"
+      },
+      {
+        "idExterno": "padrao-conta-09",
+        "conta": "conta",
+        "data": { "diasAPartirDeHoje": 5 },
+        "descricao": "Água e Esgoto Aquavale",
+        "valorCentavos": 8730,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "moradia"
+      },
+      {
+        "idExterno": "padrao-cartao-01",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -40 },
+        "descricao": "Bicicleta",
+        "valorCentavos": 24000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "compras",
+        "parcelaAtual": 1,
+        "parcelasTotal": 5,
+        "compraId": "60000000-0000-4000-8000-000000000005",
+        "fatura": "paga"
+      },
+      {
+        "idExterno": "padrao-cartao-02",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -10 },
+        "descricao": "Bicicleta",
+        "valorCentavos": 24000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "compras",
+        "parcelaAtual": 2,
+        "parcelasTotal": 5,
+        "compraId": "60000000-0000-4000-8000-000000000005",
+        "fatura": "aberta"
+      },
+      {
+        "idExterno": "padrao-cartao-03",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -2 },
+        "descricao": "Teatro Municipal",
+        "valorCentavos": 9000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "lazer",
+        "fatura": "aberta"
+      },
+      {
+        "idExterno": "padrao-cartao-04",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -16 },
+        "descricao": "Guarda Nuvem",
+        "valorCentavos": 990,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "assinaturas",
+        "fatura": "aberta"
+      },
+      {
+        "idExterno": "padrao-cartao-05",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -60 },
+        "descricao": "Curso de Inglês Ponte",
+        "valorCentavos": 30000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "educacao"
+      },
+      {
+        "idExterno": "padrao-cartao-06",
+        "conta": "cartao",
+        "data": { "diasAPartirDeHoje": -35 },
+        "descricao": "Restaurante Tempero Caseiro",
+        "valorCentavos": 7600,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "alimentacao",
+        "fatura": "paga"
+      }
+    ],
+    "recorrencias": []
+  },
+  "cenarios": [
+    {
+      "espaco": "camila",
+      "consentidoPor": "camila",
+      "escopos": ["CONTAS", "CARTOES"],
+      "prazoMeses": 12,
+      "contas": [
+        {
+          "chave": "conta",
+          "tipo": "CORRENTE",
+          "apelido": "Conta Timbira",
+          "saldoCentavos": 65000
+        },
+        {
+          "chave": "cartao",
+          "tipo": "CARTAO",
+          "apelido": "Cartão Timbira",
+          "saldoCentavos": 96000,
+          "limiteCentavos": 500000
+        }
+      ],
+      "faturas": [
+        {
+          "chave": "aberta",
+          "conta": "cartao",
+          "status": "ABERTA",
+          "valorParcialCentavos": 96000,
+          "fechamento": { "diasAPartirDeHoje": 5 },
+          "vencimento": { "diasAPartirDeHoje": 12 }
+        }
+      ],
+      "transacoes": [
+        {
+          "idExterno": "camila-conta-01",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -13 },
+          "descricao": "Energia Elétrica Luzema",
+          "valorCentavos": 21340,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "camila-conta-02",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -43 },
+          "descricao": "Energia Elétrica Luzema",
+          "valorCentavos": 19870,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "camila-conta-03",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -73 },
+          "descricao": "Energia Elétrica Luzema",
+          "valorCentavos": 20110,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "camila-conta-04",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -26 },
+          "descricao": "Água e Esgoto Aquavale",
+          "valorCentavos": 7650,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "camila-conta-05",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -30 },
+          "descricao": "Pix recebido Marta",
+          "valorCentavos": 20000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "camila-conta-06",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -55 },
+          "descricao": "Transferência para conta Solário",
+          "valorCentavos": 30000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "camila-conta-07",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -91 },
+          "descricao": "Consulta Clínica Horizonte",
+          "valorCentavos": 25000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "saude"
+        },
+        {
+          "idExterno": "camila-cartao-01",
+          "conta": "cartao",
+          "data": { "diaDoMesCorrente": 2 },
+          "descricao": "Restaurante Tempero Caseiro",
+          "valorCentavos": 18000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        },
+        {
+          "idExterno": "camila-cartao-02",
+          "conta": "cartao",
+          "data": { "diaDoMesCorrente": 11 },
+          "descricao": "Lanchonete Esquina",
+          "valorCentavos": 14250,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        },
+        {
+          "idExterno": "camila-cartao-03",
+          "conta": "cartao",
+          "data": { "diaDoMesCorrente": 24 },
+          "descricao": "Restaurante Sabor da Serra",
+          "valorCentavos": 12500,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        },
+        {
+          "idExterno": "camila-cartao-04",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -50 },
+          "descricao": "Geladeira",
+          "valorCentavos": 18990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "compras",
+          "parcelaAtual": 1,
+          "parcelasTotal": 6,
+          "compraId": "60000000-0000-4000-8000-000000000002"
+        },
+        {
+          "idExterno": "camila-cartao-05",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -20 },
+          "descricao": "Geladeira",
+          "valorCentavos": 18990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "compras",
+          "parcelaAtual": 2,
+          "parcelasTotal": 6,
+          "compraId": "60000000-0000-4000-8000-000000000002",
+          "fatura": "aberta"
+        },
+        {
+          "idExterno": "camila-cartao-06",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -5 },
+          "descricao": "Guarda Nuvem",
+          "valorCentavos": 990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas",
+          "fatura": "aberta"
+        },
+        {
+          "idExterno": "camila-cartao-07",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -35 },
+          "descricao": "Guarda Nuvem",
+          "valorCentavos": 990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "camila-cartao-08",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -65 },
+          "descricao": "Guarda Nuvem",
+          "valorCentavos": 990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "camila-cartao-09",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -9 },
+          "descricao": "Corrida App Rota",
+          "valorCentavos": 2650,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte",
+          "fatura": "aberta"
+        },
+        {
+          "idExterno": "camila-cartao-10",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -63 },
+          "descricao": "Parque Aquático Onda",
+          "valorCentavos": 14000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "lazer"
+        },
+        {
+          "idExterno": "camila-cartao-11",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -86 },
+          "descricao": "Livraria Página Nova",
+          "valorCentavos": 7490,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "educacao"
+        },
+        {
+          "idExterno": "camila-cartao-12",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -41 },
+          "descricao": "Pizzaria Forno a Lenha",
+          "valorCentavos": 8700,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        }
+      ],
+      "recorrencias": [
+        {
+          "conta": "cartao",
+          "descricao": "Guarda Nuvem",
+          "valorEstimadoCentavos": 990,
+          "data": { "diasAPartirDeHoje": 25 }
+        }
+      ]
+    },
+    {
+      "espaco": "rodrigo",
+      "consentidoPor": "rodrigo",
+      "escopos": ["CONTAS", "CARTOES"],
+      "prazoMeses": 12,
+      "contas": [
+        {
+          "chave": "conta",
+          "tipo": "CORRENTE",
+          "apelido": "Conta Timbira",
+          "saldoCentavos": 310000
+        },
+        {
+          "chave": "cartao",
+          "tipo": "CARTAO",
+          "apelido": "Cartão Timbira",
+          "saldoCentavos": 43000,
+          "limiteCentavos": 600000
+        }
+      ],
+      "faturas": [
+        {
+          "chave": "fechada",
+          "conta": "cartao",
+          "status": "FECHADA",
+          "valorParcialCentavos": 127540,
+          "fechamento": { "diasAPartirDeHoje": -5 },
+          "vencimento": { "diasAPartirDeHoje": 2 }
+        },
+        {
+          "chave": "aberta",
+          "conta": "cartao",
+          "status": "ABERTA",
+          "valorParcialCentavos": 43000,
+          "fechamento": { "diasAPartirDeHoje": 25 },
+          "vencimento": { "diasAPartirDeHoje": 32 }
+        }
+      ],
+      "transacoes": [
+        {
+          "idExterno": "rodrigo-conta-01",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": 0 },
+          "descricao": "Salário Construtora Alicerce",
+          "valorCentavos": 720000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-02",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -28 },
+          "descricao": "Salário Construtora Alicerce",
+          "valorCentavos": 720000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-03",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -56 },
+          "descricao": "Salário Construtora Alicerce",
+          "valorCentavos": 720000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-04",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -84 },
+          "descricao": "Salário Construtora Alicerce",
+          "valorCentavos": 720000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-05",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -112 },
+          "descricao": "Salário Construtora Alicerce",
+          "valorCentavos": 720000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-06",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -6 },
+          "descricao": "Aluguel apartamento",
+          "valorCentavos": 280000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "rodrigo-conta-07",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -34 },
+          "descricao": "Aluguel apartamento",
+          "valorCentavos": 280000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "rodrigo-conta-08",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -62 },
+          "descricao": "Aluguel apartamento",
+          "valorCentavos": 280000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "rodrigo-conta-09",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -90 },
+          "descricao": "Aluguel apartamento",
+          "valorCentavos": 280000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "rodrigo-conta-10",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -8 },
+          "descricao": "Fibralar Internet",
+          "valorCentavos": 10990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "rodrigo-conta-11",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -38 },
+          "descricao": "Fibralar Internet",
+          "valorCentavos": 10990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "rodrigo-conta-12",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -68 },
+          "descricao": "Fibralar Internet",
+          "valorCentavos": 10990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "rodrigo-conta-13",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -12 },
+          "descricao": "Aplicação CDB Timbira",
+          "valorCentavos": 50000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "rodrigo-conta-14",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -29 },
+          "descricao": "Pix enviado Carlos",
+          "valorCentavos": 25000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "rodrigo-conta-15",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -57 },
+          "descricao": "Consulta Clínica Horizonte",
+          "valorCentavos": 30000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "saude"
+        },
+        {
+          "idExterno": "rodrigo-conta-16",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": -99 },
+          "descricao": "Sapataria Passo Firme",
+          "valorCentavos": 6000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "outros"
+        },
+        {
+          "idExterno": "rodrigo-conta-17",
+          "conta": "conta",
+          "data": { "diasAPartirDeHoje": 8 },
+          "descricao": "Condomínio Edifício Aurora",
+          "valorCentavos": 75000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "moradia"
+        },
+        {
+          "idExterno": "rodrigo-cartao-01",
+          "conta": "cartao",
+          "data": { "diaDoMesCorrente": 3 },
+          "descricao": "Supermercado Bom Preço",
+          "valorCentavos": 41230,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "mercado"
+        },
+        {
+          "idExterno": "rodrigo-cartao-02",
+          "conta": "cartao",
+          "data": { "diaDoMesCorrente": 16 },
+          "descricao": "Açougue Boi Manso",
+          "valorCentavos": 35610,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "mercado"
+        },
+        {
+          "idExterno": "rodrigo-cartao-03",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -15 },
+          "descricao": "Sofá",
+          "valorCentavos": 21000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "compras",
+          "parcelaAtual": 1,
+          "parcelasTotal": 3,
+          "compraId": "60000000-0000-4000-8000-000000000003",
+          "fatura": "fechada"
+        },
+        {
+          "idExterno": "rodrigo-cartao-04",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -2 },
+          "descricao": "Corrida App Rota",
+          "valorCentavos": 3400,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte",
+          "fatura": "aberta"
+        },
+        {
+          "idExterno": "rodrigo-cartao-05",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -9 },
+          "descricao": "Cinelume Streaming",
+          "valorCentavos": 3990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas",
+          "fatura": "fechada"
+        },
+        {
+          "idExterno": "rodrigo-cartao-06",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -39 },
+          "descricao": "Cinelume Streaming",
+          "valorCentavos": 3990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "rodrigo-cartao-07",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -69 },
+          "descricao": "Cinelume Streaming",
+          "valorCentavos": 3990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "assinaturas"
+        },
+        {
+          "idExterno": "rodrigo-cartao-08",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -21 },
+          "descricao": "Restaurante Sabor da Serra",
+          "valorCentavos": 15600,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao",
+          "fatura": "fechada"
+        },
+        {
+          "idExterno": "rodrigo-cartao-09",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -45 },
+          "descricao": "Supermercado Bom Preço",
+          "valorCentavos": 52380,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "mercado"
+        },
+        {
+          "idExterno": "rodrigo-cartao-10",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -76 },
+          "descricao": "Mercado Central",
+          "valorCentavos": 38900,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "mercado"
+        },
+        {
+          "idExterno": "rodrigo-cartao-11",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -27 },
+          "descricao": "Cinema Estação",
+          "valorCentavos": 7200,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "lazer",
+          "fatura": "fechada"
+        },
+        {
+          "idExterno": "rodrigo-cartao-12",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -51 },
+          "descricao": "Combustível Posto Estrela",
+          "valorCentavos": 25000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        },
+        {
+          "idExterno": "rodrigo-cartao-13",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -80 },
+          "descricao": "Livraria Página Nova",
+          "valorCentavos": 12900,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "educacao"
+        },
+        {
+          "idExterno": "rodrigo-cartao-14",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -18 },
+          "descricao": "Loja Vitrine Moda",
+          "valorCentavos": 34990,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "compras",
+          "fatura": "fechada"
+        },
+        {
+          "idExterno": "rodrigo-cartao-15",
+          "conta": "cartao",
+          "data": { "diasAPartirDeHoje": -60 },
+          "descricao": "Pedágio Rodovia Sul",
+          "valorCentavos": 1870,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        }
+      ],
+      "recorrencias": [
+        {
+          "conta": "conta",
+          "descricao": "Fibralar Internet",
+          "valorEstimadoCentavos": 10990,
+          "data": { "diasAPartirDeHoje": 7 }
+        },
+        {
+          "conta": "cartao",
+          "descricao": "Cinelume Streaming",
+          "valorEstimadoCentavos": 3990,
+          "data": { "diasAPartirDeHoje": 20 }
+        }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 |---|---|
 | 1. Esqueleto do monorepo | Concluída, aguardando revisão e commit |
 | 2. `packages/domain` | Concluída, aguardando revisão e commit |
-| 3. `packages/fixtures` | Não iniciada |
+| 3. `packages/fixtures` | Concluída, aguardando revisão e commit |
 | 4. Base da API | Não iniciada |
 | 5. Recursos da API | Não iniciada |
 | 6. Base do frontend | Não iniciada |
@@ -185,6 +185,100 @@ Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está ac
 ### Dificuldades
 
 Nenhuma com as versões. O Vitest 5 rodou os testes ESM sem configuração.
+
+## Etapa 3: `packages/fixtures`
+
+### O que foi entregue
+
+| Arquivo | Conteúdo |
+|---|---|
+| `catalogo.ts` | As quatro instituições, as doze categorias padrão e 41 regras de categorização, com ids fixos. Funções `obterInstituicao`, `obterInstituicaoPorChave` e `obterCategoria` |
+| `usuarios.ts` | Os cinco usuários, os três espaços, os membros e os envelopes dos cenários, com ids fixos, e uma senha de demonstração por usuário |
+| `instituicoes/*.json` | Um arquivo por instituição (`banco-solario`, `banco-timbira`, `carteira-trocado`, `corretora-cumeeira`), cada um com a carga padrão e os cenários por espaço |
+| `resolver-datas.ts` | Tipos da carga crua e da carga resolvida, `resolverDataRelativa`, `obterCargaDaInstituicao` e `listarTransacoesParaSincronizar` |
+| `demonstracao.ts` | `listarConexoesDeDemonstracao`, `montarDadosDaConexao`, `montarEstadoDeDemonstracao` e `extrairEstadoFinanceiro`, para o seed, o `POST /conexoes` e o estado em memória do MSW |
+| `testes/apoio.ts` | Apoio dos testes (dias de 2027 e 2028, dias de borda, gerador de ids). Fica fora do build |
+| `index.ts` | Exporta tudo |
+
+No domínio entraram `obterDiaDoMes` e `limitarDiaAoMesCorrente` em `datas.ts`, com cinco testes. O `JSON` de exemplo e o símbolo provisório saíram. `apps/api` (fonte de dados, seed e o teste do módulo) e `apps/web` (`App.tsx` e o teste) passaram a mostrar a quantidade de instituições do catálogo, com a menor mudança possível.
+
+Os testes da carga (83) conferem:
+
+- por persona, com as funções do domínio: saldo consolidado com as quebras por instituição e por tipo, cartões, comprometido em 30 dias com as três partes item a item, livre para gastar, consumo e percentual do envelope e a lista exata de alertas, com o tipo, a faixa e a fatura de origem. Cada persona roda com hoje em todos os 731 dias de 2027 e 2028 e em 16 dias de borda (dia 1, dias 28, 29, 30 e 31, fevereiro, virada de ano e 2026-12-15), sempre com os mesmos valores;
+- a próxima parcela de Notebook, Geladeira, Sofá e Celular dentro da faixa da tabela e a seguinte depois de hoje + 38, em todos esses dias;
+- em 2026-12-15, as datas da tabela da R8 (vencimentos em 2026-12-27 e 2027-01-19, Notebook 4/10 em 2026-11-30 com a parcela 5 em 2026-12-30) e a mensagem de vencimento "vence em 2 dias";
+- a Carteira Trocado de Marcos com 5 dias até expirar e o aviso ligado, e a terceira conexão recusada com `LIMITE_PLANO`;
+- o formato de cada arquivo, a ausência de data absoluta, `idExterno` único por conta, saldo de cartão igual à fatura `ABERTA`, recorrências de cenário com `diasAPartirDeHoje` de 3 a 27, parcelas de uma compra coerentes e sem lacuna;
+- a categoria de toda descrição pela R7 com as regras do catálogo, e a saída de Outros sem regra que case;
+- por titular: transação mais antiga em hoje - 90 ou antes, saídas nas doze categorias e um salário em cada mês de calendário do histórico, em todos os dias de 2027 e 2028;
+- a regra do `<= -31` para a categoria do envelope;
+- a ligação de cada compra com a fatura, a filtragem por escopo, a carga padrão para espaço sem cenário e a sincronização posterior.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm test -w @norte/fixtures` | Passou: 3 arquivos, 83 testes, cerca de 2,6 s |
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 264, fixtures 83, api 1 (Jest), web 1 |
+| `npm run build` | Passou; `dist` de fixtures traz os quatro JSON e não traz os testes |
+| `npx prettier --check .` | Sem diferença |
+| `npx tsx prisma/seed.ts` em `apps/api` | Imprime "4 instituições (America/Sao_Paulo)" |
+
+Também conferi que os testes pegam uma carga errada: trocar o `diaDoMesCorrente` 24 da Camila por `diasAPartirDeHoje: -10` faz falhar quatro testes.
+
+### Decisões
+
+**Outros sem regra (ponto em aberto 1).** "Outros" é a única categoria sem regra. A R7 já a define como a categoria de quem não casa com nenhuma regra, e uma regra que levasse a Outros contrariaria a frase "a saída de Outros é uma descrição que não casa com nenhuma regra" ou seria uma regra sem uso. As outras onze têm de três a seis regras.
+
+**Senhas de demonstração.** Uma constante por usuário em `usuarios.ts` (`SENHA_DEMONSTRACAO_CAMILA`, `_RODRIGO`, `_LETICIA`, `_MARCOS` e `_ADMIN`), repetida no campo `senhaDemonstracao` de cada usuário. São texto, só para o modo completo local, com dados fictícios. O seed da etapa 4 grava o hash Argon2id, e o README da etapa 9 publica as credenciais.
+
+**Salário em Transferências.** Nenhuma das doze categorias é de renda. A regra "salário" leva o salário para Transferências, como uma entrada recebida, para que ele não caia em Outros e não baixe a taxa de categorização automática.
+
+**Formato do JSON.** Cada transação tem `data` como `{ "diasAPartirDeHoje": n }` ou `{ "diaDoMesCorrente": n }`, e o mesmo formato vale para o fechamento e o vencimento das faturas, a data das recorrências e o `expiraEm` de cenário. Contas têm uma `chave` local, que transações, faturas e recorrências usam para apontar a conta. Cada transação traz `categoriaEsperada`, que só documenta e testa a carga e não sai na carga resolvida. Cenários apontam espaço e quem consentiu pela chave do usuário (`camila`, `leticia`).
+
+**Datas do histórico.** O salário cai em 0, -28, -56, -84 e -112 dias. Com passo de 28 dias, todo mês de calendário do histórico tem um salário em qualquer dia do ano, inclusive fevereiro. As parcelas anteriores de cada compra ficam a cada 30 dias antes da última (Notebook em -105, -75, -45 e -15), na categoria Compras.
+
+**Transações futuras.** Algumas transações têm `diasAPartirDeHoje` positivo, de 2 a 8, para que a sincronização posterior tenha o que importar. Nenhuma é da categoria de um envelope nem é parcela.
+
+**Carga padrão.** Solário (conta, poupança e cartão com fatura aberta e uma paga), Timbira (conta e cartão com fatura aberta, uma paga e uma compra parcelada), Trocado (carteira) e Cumeeira (carteira de investimento), com histórico de até 84 dias. Ela também deixa Alimentação e Mercado só em -31 ou antes, para que conectar a Carteira Trocado na demonstração da Camila mude saldos e livre para gastar sem mexer no envelope.
+
+**Ligação entre compra e fatura.** A transação da carga pode ter `fatura`, a chave de uma fatura do mesmo cartão. Só liguei compras cuja data cai no ciclo da fatura, depois do fechamento do mês anterior e até o fechamento, em todos os dias de 2027 e 2028; o teste confere isso. Transações com `diaDoMesCorrente` não são ligadas, porque a distância até o fechamento muda com o dia. O Cartão Solário da Camila não tem compra do histórico ligada: o ciclo da fatura aberta começa entre hoje - 3 e hoje. O valor de cada fatura é o da especificação e não é a soma das compras ligadas.
+
+**Fechamento das faturas e dias do cartão.** O fechamento fica 7 dias antes do vencimento. `dia_fechamento` e `dia_vencimento` da conta `CARTAO` são os dias do mês do fechamento e do vencimento da fatura `ABERTA` resolvida.
+
+**Conexões dos cenários.** `consentidoEm` e `ultimaSincEm` são o instante do seed ou do carregamento da demonstração. `expiraEm` é esse instante mais 12 meses, menos a Carteira Trocado de Marcos, que expira nesse instante mais 5 dias.
+
+**Ids.** Instituições, categorias, regras, usuários, espaços, envelopes e compras têm uuid fixo. Conexões, contas, faturas, transações e recorrências recebem id de `gerarId`, passado pelo chamador (`crypto.randomUUID` na API e no MSW). A mesma carga padrão pode ir para vários espaços, então essas linhas não podem ter id fixo.
+
+**Sem regra em fixtures.** A carga resolvida não traz categoria. `montarDadosDaConexao` categoriza com `categorizarDescricao` do domínio e as regras recebidas, para que a API use as regras do banco e o MSW as do estado em memória. As contas do painel nos testes vêm de `calcularResumo`, `calcularComprometido`, `montarEnvelopeResposta` e `calcularAlertas`.
+
+**Arquivos além da estrutura de `standards.md`.** `demonstracao.ts` monta o estado inicial que o seed e o MSW precisam, e `testes/apoio.ts` fica fora do build, como `src/testes` no domínio.
+
+### Para as etapas 4, 5 e 8
+
+- Seed: `montarEstadoDeDemonstracao({ agora, gerarId })` traz todas as linhas no formato das tabelas, em centavos. Falta gravar os hashes das senhas e recalcular os alertas com o service.
+- `POST /conexoes`: `obterCargaDaInstituicao({ instituicaoId, espacoId, escopos, referencia: hoje })` e depois `montarDadosDaConexao` com as regras do banco.
+- Sincronização: `listarTransacoesParaSincronizar({ ..., referencia, hoje })`, com `referencia` igual ao dia de `consentido_em` em São Paulo. A transação aponta a conta pela chave; a conta gravada é reencontrada pelo apelido dentro da conexão, que o teste garante único por carga, e a fatura pelo par conta e vencimento.
+- MSW: `montarEstadoDeDemonstracao` na carga e no "Reiniciar demonstração", e `extrairEstadoFinanceiro(estado, espacoId)` para chamar as funções do domínio.
+
+### Definições que faltaram
+
+Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está nas decisões acima.
+
+1. Regra para "Outros" (ponto em aberto 1 de `business-rules.md`).
+2. Ciclo da fatura. Não está dito quais compras pertencem a qual fatura nem se `valor_parcial` deve ser a soma delas.
+3. Referência das datas de uma conexão. A especificação manda as sincronizações usarem o dia em que a conexão foi criada, mas não há coluna para esse dia. Proponho derivar do dia de `consentido_em`, que a renovação não altera.
+4. `expira_em` da Carteira Trocado de Marcos. Hoje + 5 não é o consentimento mais 3, 6 ou 12 meses. Como a referência das datas é o dia da criação, o consentimento ficou no dia do seed e o `expira_em` vem fixo da carga.
+5. Conta de destino na sincronização. Contas e faturas não têm identificador externo, só as transações. A chave proposta é o apelido dentro da conexão.
+6. Categoria das entradas. As doze categorias não têm uma de renda; o salário foi para Transferências.
+7. `fatura.fechamento`, `conta.dia_fechamento` e `conta.dia_vencimento` são obrigatórios ou existem no modelo, mas a carga da especificação só dá o vencimento.
+
+### Dificuldades
+
+- O TypeScript infere os JSON importados com `string` no lugar dos enums. Cada arquivo é convertido uma vez para `ArquivoInstituicao` em `resolver-datas.ts`, e o teste de formato confere os enums, os campos e as referências em tempo de execução.
+- Contei mal as recorrências de cenário na primeira versão do teste (10 em vez de 8). O teste foi corrigido; a carga estava certa.
 
 ## Pendências para as próximas etapas
 

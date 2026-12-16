@@ -1,0 +1,136 @@
+{
+  "instituicao": "cumeeira",
+  "cargaPadrao": {
+    "contas": [
+      {
+        "chave": "carteira",
+        "tipo": "INVESTIMENTO",
+        "apelido": "Carteira Cumeeira",
+        "saldoCentavos": 1200000
+      }
+    ],
+    "faturas": [],
+    "transacoes": [
+      {
+        "idExterno": "padrao-carteira-01",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -10 },
+        "descricao": "Aporte Carteira Cumeeira",
+        "valorCentavos": 100000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "investimentos"
+      },
+      {
+        "idExterno": "padrao-carteira-02",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -40 },
+        "descricao": "Aporte Carteira Cumeeira",
+        "valorCentavos": 100000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "investimentos"
+      },
+      {
+        "idExterno": "padrao-carteira-03",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -30 },
+        "descricao": "Rendimento Tesouro",
+        "valorCentavos": 4210,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "investimentos"
+      },
+      {
+        "idExterno": "padrao-carteira-04",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -60 },
+        "descricao": "Rendimento Tesouro",
+        "valorCentavos": 3980,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "investimentos"
+      }
+    ],
+    "recorrencias": []
+  },
+  "cenarios": [
+    {
+      "espaco": "camila",
+      "consentidoPor": "camila",
+      "escopos": ["INVESTIMENTOS"],
+      "prazoMeses": 12,
+      "contas": [
+        {
+          "chave": "carteira",
+          "tipo": "INVESTIMENTO",
+          "apelido": "Carteira Cumeeira",
+          "saldoCentavos": 2530000
+        }
+      ],
+      "faturas": [],
+      "transacoes": [
+        {
+          "idExterno": "camila-carteira-01",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -1 },
+          "descricao": "Aporte Carteira Cumeeira",
+          "valorCentavos": 100000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-02",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -31 },
+          "descricao": "Aporte Carteira Cumeeira",
+          "valorCentavos": 100000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-03",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -61 },
+          "descricao": "Aporte Carteira Cumeeira",
+          "valorCentavos": 100000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-04",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -91 },
+          "descricao": "Aporte Carteira Cumeeira",
+          "valorCentavos": 100000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-05",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -15 },
+          "descricao": "Rendimento Tesouro",
+          "valorCentavos": 18540,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-06",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -45 },
+          "descricao": "Rendimento Tesouro",
+          "valorCentavos": 17920,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        },
+        {
+          "idExterno": "camila-carteira-07",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -75 },
+          "descricao": "Rendimento Tesouro",
+          "valorCentavos": 17310,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "investimentos"
+        }
+      ],
+      "recorrencias": []
+    }
+  ]
+}

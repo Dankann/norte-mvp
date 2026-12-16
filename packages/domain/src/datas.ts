@@ -172,6 +172,22 @@ export function obterMes(data: Data): Mes {
   return data.slice(0, 7);
 }
 
+export function obterDiaDoMes(data: Data): number {
+  return separarData(data).dia;
+}
+
+/**
+ * Dia `dia` do mês de `hoje`, limitado a hoje. Com hoje no dia 15, o dia 24 vira o dia 15. É o
+ * `diaDoMesCorrente` da carga fictícia.
+ */
+export function limitarDiaAoMesCorrente(hoje: Data, dia: number): Data {
+  if (!Number.isInteger(dia) || dia < 1 || dia > 31) {
+    throw new RangeError(`Dia do mês inválido: ${dia}`);
+  }
+  const partes = separarData(hoje);
+  return montarData({ ...partes, dia: Math.min(dia, partes.dia) });
+}
+
 export function obterUltimoDiaDoMes(mes: Mes): Data {
   const partes = PADRAO_MES.exec(mes);
   if (!partes || !validarMes(mes)) {

@@ -1,0 +1,226 @@
+{
+  "instituicao": "trocado",
+  "cargaPadrao": {
+    "contas": [
+      {
+        "chave": "carteira",
+        "tipo": "CORRENTE",
+        "apelido": "Carteira Trocado",
+        "saldoCentavos": 24580
+      }
+    ],
+    "faturas": [],
+    "transacoes": [
+      {
+        "idExterno": "padrao-carteira-01",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -1 },
+        "descricao": "Pix recebido Marta",
+        "valorCentavos": 15000,
+        "tipo": "ENTRADA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-carteira-02",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -9 },
+        "descricao": "Corrida App Rota",
+        "valorCentavos": 2240,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "transporte"
+      },
+      {
+        "idExterno": "padrao-carteira-03",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -21 },
+        "descricao": "Farmácia Bem Estar",
+        "valorCentavos": 3120,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "saude"
+      },
+      {
+        "idExterno": "padrao-carteira-04",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -38 },
+        "descricao": "Lanchonete Esquina",
+        "valorCentavos": 2650,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "alimentacao"
+      },
+      {
+        "idExterno": "padrao-carteira-05",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -55 },
+        "descricao": "Cinema Estação",
+        "valorCentavos": 4400,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "lazer"
+      },
+      {
+        "idExterno": "padrao-carteira-06",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": -72 },
+        "descricao": "Pix enviado Joana",
+        "valorCentavos": 6000,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "transferencias"
+      },
+      {
+        "idExterno": "padrao-carteira-07",
+        "conta": "carteira",
+        "data": { "diasAPartirDeHoje": 3 },
+        "descricao": "Estacionamento Centro",
+        "valorCentavos": 1500,
+        "tipo": "SAIDA",
+        "categoriaEsperada": "transporte"
+      }
+    ],
+    "recorrencias": []
+  },
+  "cenarios": [
+    {
+      "espaco": "rodrigo",
+      "consentidoPor": "leticia",
+      "escopos": ["CONTAS"],
+      "prazoMeses": 12,
+      "contas": [
+        {
+          "chave": "carteira",
+          "tipo": "CORRENTE",
+          "apelido": "Carteira Trocado",
+          "saldoCentavos": 32000
+        }
+      ],
+      "faturas": [],
+      "transacoes": [
+        {
+          "idExterno": "leticia-carteira-01",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -4 },
+          "descricao": "Corrida App Rota",
+          "valorCentavos": 2890,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        },
+        {
+          "idExterno": "leticia-carteira-02",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -14 },
+          "descricao": "Pix recebido Marta",
+          "valorCentavos": 10000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "leticia-carteira-03",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -27 },
+          "descricao": "Lanchonete Esquina",
+          "valorCentavos": 3150,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        },
+        {
+          "idExterno": "leticia-carteira-04",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -46 },
+          "descricao": "Cinema Estação",
+          "valorCentavos": 4800,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "lazer"
+        },
+        {
+          "idExterno": "leticia-carteira-05",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -58 },
+          "descricao": "Pix enviado Joana",
+          "valorCentavos": 4000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "leticia-carteira-06",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -92 },
+          "descricao": "Farmácia Bem Estar",
+          "valorCentavos": 2760,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "saude"
+        },
+        {
+          "idExterno": "leticia-carteira-07",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": 2 },
+          "descricao": "Estacionamento Centro",
+          "valorCentavos": 1200,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        }
+      ],
+      "recorrencias": []
+    },
+    {
+      "espaco": "marcos",
+      "consentidoPor": "marcos",
+      "escopos": ["CONTAS"],
+      "expiraEm": { "diasAPartirDeHoje": 5 },
+      "contas": [
+        {
+          "chave": "carteira",
+          "tipo": "CORRENTE",
+          "apelido": "Carteira Trocado",
+          "saldoCentavos": 18030
+        }
+      ],
+      "faturas": [],
+      "transacoes": [
+        {
+          "idExterno": "marcos-carteira-01",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -2 },
+          "descricao": "Pix recebido Carlos",
+          "valorCentavos": 5000,
+          "tipo": "ENTRADA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "marcos-carteira-02",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -11 },
+          "descricao": "Corrida App Rota",
+          "valorCentavos": 1980,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        },
+        {
+          "idExterno": "marcos-carteira-03",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -23 },
+          "descricao": "Lanchonete Esquina",
+          "valorCentavos": 2400,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "alimentacao"
+        },
+        {
+          "idExterno": "marcos-carteira-04",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -49 },
+          "descricao": "Pix enviado Joana",
+          "valorCentavos": 3000,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transferencias"
+        },
+        {
+          "idExterno": "marcos-carteira-05",
+          "conta": "carteira",
+          "data": { "diasAPartirDeHoje": -81 },
+          "descricao": "Estacionamento Centro",
+          "valorCentavos": 1500,
+          "tipo": "SAIDA",
+          "categoriaEsperada": "transporte"
+        }
+      ],
+      "recorrencias": []
+    }
+  ]
+}
