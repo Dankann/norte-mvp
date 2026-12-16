@@ -371,7 +371,10 @@ export function extrairEstadoFinanceiro(
     EstadoDemonstracao,
     'conexoes' | 'contas' | 'faturas' | 'transacoes' | 'recorrencias' | 'envelopes'
   > &
-    Partial<Pick<EstadoDemonstracao, 'instituicoes' | 'categorias'>>,
+    Partial<{
+      instituicoes: readonly { id: string; nome: string }[];
+      categorias: readonly { id: string; nome: string }[];
+    }>,
   espacoId: string,
 ): EstadoAlertas {
   const nomeDaInstituicao = (id: string): string =>

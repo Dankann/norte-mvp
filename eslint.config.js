@@ -8,6 +8,8 @@ export default defineConfig([
     '**/node_modules/**',
     '**/coverage/**',
     'apps/api/src/generated/**',
+    // Gerado por `npx msw init`; não se edita.
+    'apps/web/public/mockServiceWorker.js',
   ]),
   tseslint.configs.recommended,
   {
