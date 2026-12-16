@@ -8,7 +8,7 @@
 | 2. `packages/domain` | Concluída, commit `2bcc9b8` |
 | 3. `packages/fixtures` | Concluída, commit `0dd3619` |
 | 4. Base da API | Concluída, commit `ad74d8b`. `npm run db:reset` fica para o usuário rodar no terminal |
-| 5. Recursos da API | Em andamento. Primeira metade no commit `2d6add8`, auditada nesta sessão |
+| 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e o deste registro. Ver "Aceites com banco pendentes" |
 | 6. Base do frontend | Não iniciada |
 | 7. Telas | Não iniciada |
 | 8. Modo demonstração | Não iniciada |
@@ -451,10 +451,109 @@ A sessão que escreveu esta metade foi interrompida duas vezes: o código ficou 
 
 ## Etapa 5, segunda metade
 
-Em andamento. Código das rotas de espaço, convites, exclusão de conta, privacidade, administração e do agendador escrito, com testes Jest de cada service (api: 197 testes passando). Falta o aceite por HTTP, que depende do Docker.
+### O que foi entregue
+
+| Rota | Módulo | Acesso | Status de sucesso |
+|---|---|---|---|
+| `GET /espaco` | `espaco` | Membros | 200 |
+| `POST /espaco/convites` | `espaco` | Titular (recusa pelo domínio) | 201, com o convite e o token |
+| `POST /convites/{token}/aceitar` | `espaco` | Pública, com token de acesso opcional | 200, com token de acesso novo |
+| `DELETE /espaco/membros/{usuarioId}` | `espaco` | Titular (recusa pelo domínio) | 204 |
+| `DELETE /me` | `espaco` | Membros; administrador recebe 403 | 204 |
+| `GET /privacidade/auditoria` | `privacidade` | Membros | 200, paginado |
+| `GET /privacidade/exportacao?formato=json\|csv` | `privacidade` | Membros | 200, JSON ou `text/csv` |
+| `GET`, `POST`, `PATCH /admin/instituicoes` | `admin` | Administrador | 200, 201 e 200 |
+| `GET`, `POST`, `PATCH /admin/categorias` | `admin` | Administrador | 200, 201 e 200 |
+| `GET`, `POST`, `DELETE /admin/regras-categorizacao` | `admin` | Administrador | 200, 201 e 204 |
+| `GET /admin/usuarios`, `PATCH /admin/usuarios/{id}` | `admin` | Administrador | 200 |
+| `GET /admin/metricas` | `admin` | Administrador | 200 |
+
+Arquivos por módulo:
+
+- `src/espaco/`: `EspacoController`, `ConviteController`, `ExclusaoContaController`; `EspacoService` (leitura do espaço, remoção do segundo titular, `apagarEspacoNaTransacao` e a lista de espaços do agendador), `ConviteService` (criar e aceitar), `ExclusaoContaService` (R15); `EspacoRepository` e `ConviteRepository`; DTOs `CriarConviteDto`, `AceitarConviteDto`, `TokenConviteParamDto`, `UsuarioIdParamDto`; o banco em memória dos testes em `testes/banco-espaco.ts`, fora do build.
+- `src/privacidade/`: `PrivacidadeController`, `PrivacidadeService`, `AuditoriaRepository` (listar, apagar do espaço, anonimizar), `ConsultaExportacaoDto`.
+- `src/admin/`: `AdminController`, `AdminService`, `AdminRepository` e os DTOs de instituição, categoria, regra e usuário.
+- `src/agendador/`: `AgendadorModule` com `ScheduleModule.forRoot()` e `AgendadorService`.
+- `src/comum/`: `@PublicaComTokenOpcional()` e `@UsuarioOpcional()`; o `JwtGuard` deixa passar sem token só essa rota e, com token, confere como em qualquer rota.
+- Repositories que ganharam métodos: `AlertaRepository.apagarDoEspaco`, `EnvelopeRepository.apagarDoEspaco`, `ConexaoRepository.listarConsentidasPorUsuario` e `listar` com cliente de transação opcional, `UsuarioRepository.buscarIdentidade`, `criar` e `apagar`.
+- Domínio: `avaliarAceiteConvite` recebe `membroDoEspacoDoConvite` e responde 409 quando quem aceita já é membro do espaço do convite, com teste novo em `espaco.test.ts`.
+
+Comportamento:
+
+- Convite: `PENDENTE` vencido é gravado como `EXPIRADO` em `GET /espaco`, na criação de convite e na tentativa de aceite. O token do convite tem 32 bytes aleatórios em base64url. Criação e auditoria `CONVITE_CRIADO` na mesma transação.
+- Aceite: toda a tabela da R3. Quem muda de espaço tem o espaço antigo apagado na mesma transação em que entra no novo, nesta ordem: conexões com os dados delas (`excluirPorInteiroNaTransacao`), alertas, envelopes, convites, auditoria, vínculos e o espaço. Depois o convite fica `ACEITO`, grava-se `CONVITE_ACEITO` e sai um token novo com o espaço do convite e o papel `SEGUNDO_TITULAR`.
+- Remoção do segundo titular: numa transação, revoga pela R5 (`revogarNaTransacao`, com `CONEXAO_REVOGADA` e o titular como autor) as conexões não revogadas que o membro consentiu, tira o membro, cria "Espaço de <primeiro nome>" Free com ele como titular e grava `MEMBRO_REMOVIDO`. Depois recalcula os alertas. O token antigo dele passa a responder 401 no `JwtGuard`, porque ele já não é membro do espaço do token.
+- R15: único membro apaga o espaço inteiro e o usuário, sem `CONTA_EXCLUIDA`. Com outro membro, as conexões de quem sai são apagadas por inteiro, sem `REVOGADA` e sem `CONEXAO_REVOGADA`; o segundo titular vira titular se quem saiu era o titular; os registros de auditoria de quem saiu ficam com `usuario_id` nulo; grava-se `CONTA_EXCLUIDA` com `usuario_id` nulo; depois os alertas são recalculados.
+- Exportação: JSON com contas, transações, envelopes de todos os meses e consentimentos; CSV com `gerarCsvTransacoes`. As duas gravam `DADOS_EXPORTADOS` com o formato no detalhe. `formato` fora de `json` e `csv`, ou ausente, responde 400.
+- Admin: criar, alterar ou apagar regra só grava a regra, sem recategorizar. `PATCH /admin/usuarios/{id}` sem campo responde 400 com `detalhes`, com `plano` para administrador responde 409, e o plano vale para o espaço do usuário. Rebaixar para Free só muda a coluna `plano`.
+- Agendador: `@Cron('0 0 0,6,12,18 * * *', { timeZone: 'America/Sao_Paulo', waitForCompletion: true, unrefTimeout: true })`. Para cada espaço: `ConexaoService.marcarVencidas`, `ConexaoService.sincronizarSemAuditoria` em cada `ATIVA` e `AlertaService.recalcular`. A falha de um espaço vai para o log e não para os outros. O job só sobe no bootstrap da aplicação, que os testes não fazem, e `unrefTimeout` não segura o processo.
+
+### Testes Jest novos
+
+| Arquivo | O que confere |
+|---|---|
+| `espaco/convite.service.spec.ts` | Cada linha das duas tabelas da R3: segundo titular 403, Free 403 `LIMITE_PLANO`, dois membros 409, `PENDENTE` 409, vencido gravado como `EXPIRADO` sem bloquear, caso válido com 7 dias e `CONVITE_CRIADO` na transação; token inexistente 404, `EXPIRADO` e `ACEITO` 409, vencido gravado na tentativa, usuário novo como `SEGUNDO_TITULAR`, sem nome e senha 400, e-mail já cadastrado sem token 409, mudança de espaço com a ordem das remoções, não único membro 409, conexão `ATIVA` 409, e-mail diferente 403, já membro do espaço 409, administrador 403 |
+| `espaco/espaco.service.spec.ts` | `GET /espaco` com membros, convites e `EXPIRADO` na leitura; remoção: 403, 404, 409 para o próprio titular, ordem dos passos, conexões `REVOGADA`, espaço Free novo, `MEMBRO_REMOVIDO` e o 401 do token antigo pela função do guard |
+| `espaco/exclusao-conta.service.spec.ts` | R15: administrador 403; único membro com a ordem e sem `CONTA_EXCLUIDA`; outro membro com conexões apagadas por inteiro, `usuario_id` nulo, `CONTA_EXCLUIDA`, sem promoção; titular que sai promove o segundo titular; conexão `REVOGADA` de um espaço antigo também sai |
+| `privacidade/privacidade.service.spec.ts` | Auditoria só do espaço, mais recente primeiro, paginada e com 400; exportação JSON e CSV; `DADOS_EXPORTADOS` nas duas; `formato` inválido ou ausente com 400 pelo `ValidationPipe` |
+| `admin/admin.service.spec.ts` | Usuário comum 403 e administrador passa no `AdminController`; plano, bloqueio, 409 de plano em administrador, 400 sem campo, 404; lista de usuários por nome, paginada e sem campo `Centavos`; regras pela ordem e sem recategorizar; métricas com a taxa de 75% do exemplo da R13 |
+| `agendador/agendador.service.spec.ts` | Marca vencidas, sincroniza só as `ATIVA` sem auditoria, recalcula com hoje em São Paulo, isola falhas e registra o cron com o horário e o fuso |
+| `comum/jwt.guard.spec.ts` | Três casos da rota com token opcional e o 401 do token antigo do segundo titular removido |
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 269, fixtures 87, api 197 (21 suítes Jest), web 1 |
+| `npm run build` | Passou; `dist` da API não traz `espaco/testes` |
+| `npx prettier --check .` | Sem diferença |
+| `docker info` (duas vezes, com 20 s de limite) | Sem resposta do daemon |
+| API compilada na porta 3100, sem banco | Subiu com o agendador registrado e 40 rotas mapeadas. Sem token, as 18 rotas novas responderam 401 e uma rota inexistente 404. `POST /convites/abc/aceitar` sem token e com corpo inválido respondeu 400 com `detalhes` de `nome` e `senha`; com token inválido, 401. O processo foi encerrado |
+
+### Aceites com banco pendentes
+
+O Docker Desktop não respondeu durante a sessão e, por instrução, não foi iniciado pelo agente. Ficou sem conferir:
+
+1. `npm run db:up`, `npm run db:migrate` e `npm run db:seed` depois das mudanças desta etapa (não houve mudança de schema nem de migração).
+2. `GET /resumo` e `GET /comprometido` por persona, com os valores esperados em centavos: Camila consolidado 3625000, por instituição Solário 1030000, Timbira 65000, Cumeeira 2530000, por tipo corrente 295000, poupança 800000, investimento 2530000, comprometido 170150 (fatura 96000; parcelas 35000 e 18990; recorrências 3990, 2190, 12990 e 990), livre 124850; Rodrigo e Letícia consolidado 1087000, comprometido 163520, livre 423480; Marcos consolidado 143030, comprometido 200010, livre -56980.
+3. `GET /envelopes` (Camila 73600 e 92; Rodrigo 131460 e 109) e `GET /alertas` (3, 4 e 1).
+4. O exercício por HTTP de todas as rotas da etapa 5: conexão da Carteira Trocado pela Camila (201 e resumo diferente), duas sincronizações sem duplicar, renovação, revogação (contas somem, conexão `REVOGADA`, resumo volta), terceira conexão do Marcos (403 `LIMITE_PLANO`), Rodrigo revogando conexão da Letícia (403), recurso de outro espaço (404), administrador em rota financeira e usuário comum em `/admin` (403), convite da Camila aceito por um e-mail novo, remoção do segundo titular, exportação JSON e CSV, auditoria, rotas de admin e `DELETE /me`.
+5. `npm run db:seed` no fim, para devolver o banco ao estado inicial.
+
+Os números dos itens 2 e 3 já são conferidos pelos testes de `packages/fixtures` com as funções do domínio, que a API chama sem refazer a conta. O que falta é a prova pelo banco e por HTTP.
+
+### Decisões
+
+- `DELETE /me` ficou no módulo `espaco`, junto do aceite e da remoção de membro, porque os três mexem no espaço e nos vínculos e reusam `apagarEspacoNaTransacao`. Pôr a rota em `privacidade` criaria ciclo entre módulos. `GET /me` continua em `auth`.
+- Para evitar ciclos de módulos, `ConexoesModule` declara `EspacoRepository` e `PrivacidadeModule` declara `ConexaoRepository` direto, como o `AlertasModule` já fazia. São classes sem estado.
+- `POST /espaco/convites` e `DELETE /espaco/membros/{usuarioId}` usam `@RotaFinanceira()` e deixam a recusa de quem não é titular para `avaliarCriacaoConvite` e `avaliarRemocaoMembro`, com as mensagens do domínio.
+- Aceite sem token e sem `{ nome, senha }` responde 400 com `detalhes`. Com token, o corpo é ignorado. Token de acesso inválido na rota de aceite responde 401, mesmo sendo uma rota pública.
+- Aceite pelo administrador responde 403 `SEM_PERMISSAO`, por `avaliarAcessoFinanceiro`.
+- Auditoria sem valor financeiro: `CONVITE_CRIADO` e `CONVITE_ACEITO` levam o e-mail convidado, `MEMBRO_REMOVIDO` e `CONTA_EXCLUIDA` o nome de quem saiu, `DADOS_EXPORTADOS` o formato (`JSON` ou `CSV`).
+- Ordem de `GET /espaco`: membros com o titular primeiro e depois por nome; convites do mais recente para o mais antigo, por `expira_em`, já que todos valem 7 dias.
+- Métricas, nos pontos indefinidos da etapa 2, pela leitura mais simples: `usuarios` conta todas as linhas de `usuario`, inclusive o administrador; `conexoesPorInstituicao` conta todas as conexões, de qualquer status, e lista todas as instituições do catálogo, com zero quando não há conexão; a taxa usa todas as transações de todos os espaços.
+- `PATCH /admin/instituicoes/{id}` com corpo vazio não muda nada e devolve a instituição. Categoria com nome repetido responde 409.
+- Agendador: a falha de um espaço é registrada no log e não interrompe os outros.
+
+### Dificuldades
+
+- A sessão anterior foi interrompida duas vezes antes do aceite e do registro; esta sessão auditou a primeira metade, commitou em fatias e manteve este arquivo atualizado a cada commit.
+- O Docker Desktop não respondeu: `docker ps` ficou parado sem saída e `docker info` não respondeu em 20 s, duas vezes. Por instrução, o agente não iniciou o Docker e seguiu sem banco.
+- Os registros de auditoria gravados na mesma transação têm o mesmo `criado_em`, porque o PostgreSQL usa o instante do início da transação. A ordem entre eles fica estável pela leitura, mas não diz qual veio primeiro.
+
+### Definições que faltaram
+
+1. Conexões `REVOGADA` de quem foi removido de um espaço continuam apontando para ele, e `conexao.usuario_id` é obrigatório. Na exclusão de conta essas conexões também são apagadas por inteiro, senão a chave estrangeira impediria apagar o usuário. O histórico de consentimento do espaço antigo perde esses registros.
+2. Aceite de convite por quem já é membro do espaço do convite (por exemplo, o titular convidando o próprio e-mail). A tabela da R3 levaria a apagar o próprio espaço; a API responde 409. A criação do convite não recusa o e-mail de um membro, porque a tabela da R3 não tem essa linha.
+3. Corrida no aceite de usuário novo: dois aceites simultâneos com o mesmo e-mail caem no índice único e o segundo responde 500. Não há regra; a checagem de e-mail cadastrado antes da transação cobre o caso normal.
+4. Pontos das métricas do administrador, resolvidos como descrito nas decisões.
+5. Bloquear o próprio administrador não tem regra e é permitido.
 
 ## Pendências para as próximas etapas
 
+- Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
 - Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.
 - O modo demonstração (etapa 8) precisa gerar `public/mockServiceWorker.js` com o MSW 3.
 - Os avisos do Node sobre `--experimental-vm-modules` no Jest continuarão até a API deixar o Jest ou o Node tornar o recurso estável.
