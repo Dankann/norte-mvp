@@ -35,8 +35,8 @@ export function QuebraDeSaldos({ titulo, rotuloColuna, linhas }: QuebraDeSaldosP
 
   return (
     <Cartao titulo={titulo}>
-      <div className="grid gap-4 md:grid-cols-2 md:items-center">
-        {/* A tabela ao lado traz os mesmos números para leitor de tela e teclado. */}
+      <div className="grid gap-4 md:grid-cols-2 md:items-center xl:grid-cols-1">
+        {/* A tabela junto do gráfico traz os mesmos números para leitor de tela e teclado. */}
         <div aria-hidden="true" className="min-w-0">
           <BarChart
             responsive
