@@ -25,3 +25,10 @@ export function lancarSeRecusado(recusa: Recusa | null): void {
     throw DominioException.de(recusa);
   }
 }
+
+/** Lança 400 `ENTRADA_INVALIDA` com os detalhes de uma validação do domínio, se houver. */
+export function lancarSeInvalido(detalhes: DetalheErro[]): void {
+  if (detalhes.length > 0) {
+    throw new DominioException('ENTRADA_INVALIDA', undefined, detalhes);
+  }
+}

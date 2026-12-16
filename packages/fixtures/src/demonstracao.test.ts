@@ -13,8 +13,14 @@ import {
   type EstadoAlertas,
 } from '@norte/domain';
 import { describe, expect, it } from 'vitest';
-import { INSTITUICAO_IDS } from './catalogo.js';
-import { extrairEstadoFinanceiro, montarEstadoDeDemonstracao } from './demonstracao.js';
+import { INSTITUICAO_IDS, REGRAS_CATEGORIZACAO } from './catalogo.js';
+import {
+  extrairEstadoFinanceiro,
+  montarDadosDaConexao,
+  montarEstadoDeDemonstracao,
+  montarTransacoesDaSincronizacao,
+} from './demonstracao.js';
+import { obterCargaDaInstituicao } from './resolver-datas.js';
 import {
   DIAS_DE_BORDA,
   criarGeradorDeIds,
@@ -444,5 +450,70 @@ describe('estado inicial da demonstracao', () => {
       (conta) => conta.apelido === 'Cartão Solário' && conta.limiteCentavos === 800000,
     );
     expect([cartao?.diaFechamento, cartao?.diaVencimento]).toEqual([12, 19]);
+  });
+});
+
+describe('montarTransacoesDaSincronizacao', () => {
+  const pedido = {
+    instituicaoId: INSTITUICAO_IDS.solario,
+    espacoId: ESPACO_IDS.camila,
+    escopos: ['CONTAS', 'CARTOES'] as const,
+    referencia: '2026-12-15',
+  };
+  const gerarId = criarGeradorDeIds();
+  const gravados = montarDadosDaConexao({
+    conexaoId: 'conexao',
+    espacoId: ESPACO_IDS.camila,
+    carga: obterCargaDaInstituicao(pedido),
+    regras: REGRAS_CATEGORIZACAO,
+    gerarId,
+  });
+  const cargaDepois = obterCargaDaInstituicao({ ...pedido, hoje: '2026-12-25' });
+
+  function sincronizar(existentes: readonly { contaId: string; idExterno: string }[]) {
+    return montarTransacoesDaSincronizacao({
+      carga: cargaDepois,
+      contas: gravados.contas,
+      faturas: gravados.faturas,
+      existentes,
+      regras: REGRAS_CATEGORIZACAO,
+      gerarId,
+    });
+  }
+
+  it('traz só as transações que chegaram depois da conexão, nas contas gravadas', () => {
+    const novas = sincronizar(gravados.transacoes);
+    expect(novas.map((transacao) => transacao.idExterno)).toEqual([
+      'camila-conta-25',
+      'camila-cartao-18',
+    ]);
+    const contas = new Map(gravados.contas.map((conta) => [conta.id, conta.apelido]));
+    expect(novas.map((transacao) => contas.get(transacao.contaId))).toEqual([
+      'Conta Solário',
+      'Cartão Solário',
+    ]);
+    expect(novas.every((transacao) => !transacao.categoriaManual)).toBe(true);
+  });
+
+  it('com todas já gravadas não traz nada, o que torna a sincronização idempotente', () => {
+    const primeira = sincronizar(gravados.transacoes);
+    expect(sincronizar([...gravados.transacoes, ...primeira])).toEqual([]);
+  });
+
+  it('categoriza as novas pela R7, como a importação da conexão', () => {
+    const novas = sincronizar([]);
+    const porIdExterno = new Map(gravados.transacoes.map((t) => [t.idExterno, t.categoriaId]));
+    for (const transacao of novas.filter((t) => porIdExterno.has(t.idExterno))) {
+      expect(transacao.categoriaId).toBe(porIdExterno.get(transacao.idExterno));
+    }
+  });
+
+  it('liga a transação à fatura gravada pelo par conta e vencimento', () => {
+    const novas = sincronizar([]);
+    const comFatura = gravados.transacoes.filter((transacao) => transacao.faturaId !== null);
+    for (const original of comFatura) {
+      const nova = novas.find((transacao) => transacao.idExterno === original.idExterno);
+      expect(nova?.faturaId).toBe(original.faturaId);
+    }
   });
 });

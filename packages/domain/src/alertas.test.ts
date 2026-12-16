@@ -4,7 +4,9 @@ import {
   calcularAlertasEnvelope,
   calcularAlertasFatura,
   calcularAlertasVencimento,
+  listarChavesAlertaDasFaturas,
   montarChaveAlertaEnvelope,
+  montarPrefixoChaveAlertaEnvelope,
   montarChaveAlertaFatura,
   montarChaveAlertaVencimento,
   montarMensagemAlertaEnvelope,
@@ -36,6 +38,23 @@ describe('chaves de alerta', () => {
     expect(montarChaveAlertaEnvelope('env', '2026-12', 90)).toBe('ENVELOPE:env:2026-12:90');
     expect(montarChaveAlertaFatura('fat')).toBe('FATURA:fat');
     expect(montarChaveAlertaVencimento('fat')).toBe('VENCIMENTO:fat');
+  });
+
+  it('o prefixo do envelope cobre as chaves de todas as faixas e meses dele, e só dele', () => {
+    const prefixo = montarPrefixoChaveAlertaEnvelope('env');
+    expect(montarChaveAlertaEnvelope('env', '2026-12', 70).startsWith(prefixo)).toBe(true);
+    expect(montarChaveAlertaEnvelope('env', '2027-01', 100).startsWith(prefixo)).toBe(true);
+    expect(montarChaveAlertaEnvelope('env2', '2026-12', 70).startsWith(prefixo)).toBe(false);
+  });
+
+  it('lista as chaves FATURA e VENCIMENTO de cada fatura apagada', () => {
+    expect(listarChavesAlertaDasFaturas(['f1', 'f2'])).toEqual([
+      'FATURA:f1',
+      'VENCIMENTO:f1',
+      'FATURA:f2',
+      'VENCIMENTO:f2',
+    ]);
+    expect(listarChavesAlertaDasFaturas([])).toEqual([]);
   });
 });
 

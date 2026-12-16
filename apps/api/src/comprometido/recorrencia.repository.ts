@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { RecorrenciaEntrada } from '@norte/domain';
 import { lerCentavos } from '../prisma/conversoes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { ClienteBanco } from '../prisma/transacao-banco.js';
 
 @Injectable()
 export class RecorrenciaRepository {
@@ -23,5 +24,9 @@ export class RecorrenciaRepository {
       ...recorrencia,
       valorEstimadoCentavos: lerCentavos(valorEstimado),
     }));
+  }
+
+  async apagarDaConexao(espacoId: string, conexaoId: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.recorrencia.deleteMany({ where: { espacoId, conta: { conexaoId } } });
   }
 }

@@ -1,5 +1,6 @@
 import type {
   AlertaCalculado,
+  AlertaResposta,
   ContaEntrada,
   EnvelopeEntrada,
   FaturaEntrada,
@@ -159,5 +160,85 @@ describe('AlertaService.recalcular', () => {
     await service.recalcular(ESPACO, HOJE);
     expect(listarChaves()).toContain(`${ESPACO}|ENVELOPE:envelope-alimentacao:2026-12:100`);
     expect(alertas.gravados.size).toBe(4);
+  });
+});
+
+describe('AlertaService, central de alertas', () => {
+  const ESPACO_B = 'espaco-marcos';
+  let gravados: (AlertaResposta & { espacoId: string })[];
+  let service: AlertaService;
+
+  function alerta(
+    id: string,
+    espacoId: string,
+    criadoEm: string,
+  ): AlertaResposta & { espacoId: string } {
+    return {
+      id,
+      espacoId,
+      tipo: 'FATURA',
+      chave: `FATURA:${id}`,
+      mensagem: 'A fatura do Cartão Solário está em R$ 1.840,00, acima do seu livre para gastar.',
+      lido: false,
+      criadoEm,
+    };
+  }
+
+  beforeEach(() => {
+    gravados = [
+      alerta('a1', ESPACO, '2026-12-14T10:00:00.000Z'),
+      alerta('a2', ESPACO, '2026-12-15T10:00:00.000Z'),
+      alerta('a3', ESPACO, '2026-12-13T10:00:00.000Z'),
+      alerta('b1', ESPACO_B, '2026-12-15T11:00:00.000Z'),
+    ];
+    const doEspaco = (espacoId: string) => gravados.filter((item) => item.espacoId === espacoId);
+    const repositorio: Partial<AlertaRepository> = {
+      listar: async (espacoId) => doEspaco(espacoId).map((item) => ({ ...item })),
+      buscarPorId: async (espacoId, id) => {
+        const encontrado = doEspaco(espacoId).find((item) => item.id === id);
+        return encontrado ? { ...encontrado } : null;
+      },
+      marcarLido: async (espacoId, id, lido) => {
+        const encontrado = doEspaco(espacoId).find((item) => item.id === id);
+        if (encontrado) {
+          encontrado.lido = lido;
+        }
+      },
+    };
+    const vazio = { listarEntradas: async () => [] };
+    service = new AlertaService(
+      vazio as unknown as ContaRepository,
+      vazio as unknown as FaturaRepository,
+      vazio as unknown as TransacaoRepository,
+      vazio as unknown as RecorrenciaRepository,
+      vazio as unknown as EnvelopeRepository,
+      repositorio as AlertaRepository,
+    );
+  });
+
+  it('lista o mais recente primeiro, paginado, só do próprio espaço', async () => {
+    const pagina = await service.listar(ESPACO, { tamanho: 2 });
+    expect(pagina).toMatchObject({ pagina: 1, tamanho: 2, total: 3 });
+    expect(pagina.itens.map((item) => item.id)).toEqual(['a2', 'a1']);
+  });
+
+  it('responde 400 ENTRADA_INVALIDA para tamanho acima de 100', async () => {
+    await expect(service.listar(ESPACO, { tamanho: 101 })).rejects.toMatchObject({
+      codigo: 'ENTRADA_INVALIDA',
+    });
+  });
+
+  it('marca como lido e devolve o alerta', async () => {
+    await expect(service.marcarLido(ESPACO, 'a1', true)).resolves.toMatchObject({
+      id: 'a1',
+      lido: true,
+    });
+  });
+
+  it('responde 404 NAO_ENCONTRADO para alerta de outro espaço (R1)', async () => {
+    await expect(service.marcarLido(ESPACO, 'b1', true)).rejects.toMatchObject({
+      codigo: 'NAO_ENCONTRADO',
+    });
+    expect(gravados.find((item) => item.id === 'b1')?.lido).toBe(false);
   });
 });

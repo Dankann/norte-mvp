@@ -34,12 +34,22 @@ export function montarChaveAlertaEnvelope(
   return `ENVELOPE:${envelopeId}:${mes}:${faixa}`;
 }
 
+/** Começo comum das chaves de todas as faixas e meses de um envelope. Apagar o envelope leva todas. */
+export function montarPrefixoChaveAlertaEnvelope(envelopeId: string): string {
+  return `ENVELOPE:${envelopeId}:`;
+}
+
 export function montarChaveAlertaFatura(faturaId: string): string {
   return `FATURA:${faturaId}`;
 }
 
 export function montarChaveAlertaVencimento(faturaId: string): string {
   return `VENCIMENTO:${faturaId}`;
+}
+
+/** Chaves dos alertas `FATURA` e `VENCIMENTO` que saem junto com as faturas apagadas (R5). */
+export function listarChavesAlertaDasFaturas(faturaIds: readonly string[]): string[] {
+  return faturaIds.flatMap((id) => [montarChaveAlertaFatura(id), montarChaveAlertaVencimento(id)]);
 }
 
 export function montarMensagemAlertaEnvelope(

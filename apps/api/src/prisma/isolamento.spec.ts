@@ -87,4 +87,64 @@ describe('Repositories, filtro por espaço (R1, ADR-06)', () => {
     ]);
     expect(ultimoWhere()).toEqual({ espacoId_chave: { espacoId: ESPACO, chave: 'FATURA:f1' } });
   });
+  it('transações, alertas e envelopes por id filtram pelo espaço', async () => {
+    await new TransacaoRepository(prisma).buscarPorId(ESPACO, 't-b');
+    expect(ultimoWhere()).toEqual({ id: 't-b', conta: { conexao: { espacoId: ESPACO } } });
+    await new TransacaoRepository(prisma).reclassificar(ESPACO, 't-b', 'lazer');
+    expect(ultimoWhere()).toEqual({ id: 't-b', conta: { conexao: { espacoId: ESPACO } } });
+    await new AlertaRepository(prisma).buscarPorId(ESPACO, 'a-b');
+    expect(ultimoWhere()).toEqual({ id: 'a-b', espacoId: ESPACO });
+    await new AlertaRepository(prisma).marcarLido(ESPACO, 'a-b', true);
+    expect(ultimoWhere()).toEqual({ id: 'a-b', espacoId: ESPACO });
+    await new EnvelopeRepository(prisma).buscarPorId(ESPACO, 'e-b');
+    expect(ultimoWhere()).toEqual({ id: 'e-b', espacoId: ESPACO });
+    await new EnvelopeRepository(prisma).alterarLimite(ESPACO, 'e-b', 100);
+    expect(ultimoWhere()).toEqual({ id: 'e-b', espacoId: ESPACO });
+  });
+
+  it('as remoções da revogação filtram pela conexão e pelo espaço', async () => {
+    const daConexao = { conta: { conexaoId: 'c1', conexao: { espacoId: ESPACO } } };
+    await new TransacaoRepository(prisma).apagarDaConexao(ESPACO, 'c1', prisma);
+    expect(ultimoWhere()).toEqual(daConexao);
+    await new FaturaRepository(prisma).apagarDaConexao(ESPACO, 'c1', prisma);
+    expect(ultimoWhere()).toEqual(daConexao);
+    await new RecorrenciaRepository(prisma).apagarDaConexao(ESPACO, 'c1', prisma);
+    expect(ultimoWhere()).toEqual({ espacoId: ESPACO, conta: { conexaoId: 'c1' } });
+    await new ContaRepository(prisma).apagarDaConexao(ESPACO, 'c1', prisma);
+    expect(ultimoWhere()).toEqual({ conexaoId: 'c1', conexao: { espacoId: ESPACO } });
+    await new AlertaRepository(prisma).apagarPorChaves(ESPACO, ['FATURA:f1'], prisma);
+    expect(ultimoWhere()).toEqual({ espacoId: ESPACO, chave: { in: ['FATURA:f1'] } });
+  });
+
+  it('a sincronização faz upsert por (conta_id, id_externo) sem alterar a transação existente', async () => {
+    await new ConexaoRepository(prisma).gravarSincronizacao(
+      ESPACO,
+      'c1',
+      [
+        {
+          id: 't1',
+          contaId: 'conta-1',
+          categoriaId: 'mercado',
+          faturaId: null,
+          data: '2026-12-20',
+          descricao: 'Mercado',
+          valorCentavos: 1000,
+          tipo: 'SAIDA',
+          parcelaAtual: null,
+          parcelasTotal: null,
+          compraId: null,
+          idExterno: 'ext-1',
+          categoriaManual: false,
+        },
+      ],
+      '2026-12-20T12:00:00.000Z',
+      prisma,
+    );
+    const upsert = consultas.find((consulta) => consulta.operacao === 'upsert');
+    expect(upsert?.argumentos).toMatchObject({
+      where: { contaId_idExterno: { contaId: 'conta-1', idExterno: 'ext-1' } },
+      update: {},
+    });
+    expect(ultimoWhere()).toEqual({ id: 'c1', espacoId: ESPACO });
+  });
 });

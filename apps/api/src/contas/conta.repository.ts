@@ -3,6 +3,7 @@ import { ordenarContas, type ContaEntrada, type ContaResposta } from '@norte/dom
 import type { Prisma } from '../generated/prisma/client.js';
 import { lerCentavos, lerCentavosOpcional } from '../prisma/conversoes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { ClienteBanco } from '../prisma/transacao-banco.js';
 
 const SELECAO_CONTA = {
   id: true,
@@ -56,6 +57,22 @@ export class ContaRepository {
       select: SELECAO_CONTA,
     });
     return conta ? converterConta(conta) : null;
+  }
+
+  /** Contas de uma conexão, com o apelido que as reencontra na sincronização. */
+  listarDaConexao(
+    espacoId: string,
+    conexaoId: string,
+    cliente: ClienteBanco = this.prisma,
+  ): Promise<{ id: string; apelido: string }[]> {
+    return cliente.conta.findMany({
+      where: { conexaoId, ...filtrarContasDoEspaco(espacoId) },
+      select: { id: true, apelido: true },
+    });
+  }
+
+  async apagarDaConexao(espacoId: string, conexaoId: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.conta.deleteMany({ where: { conexaoId, ...filtrarContasDoEspaco(espacoId) } });
   }
 
   /** Contas no formato que as funções de cálculo do domínio recebem. */

@@ -1,5 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { calcularAlertas, obterHoje, type AlertaCalculado, type Data } from '@norte/domain';
+import {
+  calcularAlertas,
+  normalizarPaginacao,
+  obterHoje,
+  ordenarPorCriadoEmDesc,
+  paginar,
+  validarPaginacao,
+  type AlertaCalculado,
+  type AlertaResposta,
+  type ConsultaAlertas,
+  type Data,
+  type Paginado,
+} from '@norte/domain';
+import { DominioException, lancarSeInvalido } from '../comum/dominio.exception.js';
 import { RecorrenciaRepository } from '../comprometido/recorrencia.repository.js';
 import { ContaRepository } from '../contas/conta.repository.js';
 import { FaturaRepository } from '../contas/fatura.repository.js';
@@ -37,5 +50,27 @@ export class AlertaService {
     );
     await this.alertas.gravarPorChave(espacoId, calculados);
     return calculados;
+  }
+
+  /** `GET /alertas`: paginado, o mais recente primeiro. */
+  async listar(espacoId: string, consulta: ConsultaAlertas): Promise<Paginado<AlertaResposta>> {
+    lancarSeInvalido(validarPaginacao(consulta));
+    const alertas = await this.alertas.listar(espacoId);
+    return paginar(ordenarPorCriadoEmDesc(alertas), normalizarPaginacao(consulta));
+  }
+
+  /** `PATCH /alertas/{id}`: a única forma de mudar `lido`. */
+  async marcarLido(espacoId: string, alertaId: string, lido: boolean): Promise<AlertaResposta> {
+    await this.obter(espacoId, alertaId);
+    await this.alertas.marcarLido(espacoId, alertaId, lido);
+    return this.obter(espacoId, alertaId);
+  }
+
+  private async obter(espacoId: string, alertaId: string): Promise<AlertaResposta> {
+    const alerta = await this.alertas.buscarPorId(espacoId, alertaId);
+    if (!alerta) {
+      throw new DominioException('NAO_ENCONTRADO');
+    }
+    return alerta;
   }
 }

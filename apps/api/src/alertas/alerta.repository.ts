@@ -1,6 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import type { AlertaCalculado } from '@norte/domain';
+import type { AlertaCalculado, AlertaResposta } from '@norte/domain';
+import { lerDataHora } from '../prisma/conversoes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { ClienteBanco } from '../prisma/transacao-banco.js';
+
+const SELECAO_ALERTA = {
+  id: true,
+  tipo: true,
+  chave: true,
+  mensagem: true,
+  lido: true,
+  criadoEm: true,
+} as const;
 
 @Injectable()
 export class AlertaRepository {
@@ -20,5 +31,49 @@ export class AlertaRepository {
         }),
       ),
     );
+  }
+
+  /**
+   * Alertas do espaço. Os de um mesmo recálculo podem ter o mesmo `criado_em`; a chave deixa a
+   * ordem entre eles estável. A ordem final é a do domínio.
+   */
+  async listar(espacoId: string): Promise<AlertaResposta[]> {
+    const alertas = await this.prisma.alerta.findMany({
+      where: { espacoId },
+      select: SELECAO_ALERTA,
+      orderBy: { chave: 'asc' },
+    });
+    return alertas.map(({ criadoEm, ...alerta }) => ({
+      ...alerta,
+      criadoEm: lerDataHora(criadoEm),
+    }));
+  }
+
+  async buscarPorId(espacoId: string, alertaId: string): Promise<AlertaResposta | null> {
+    const alerta = await this.prisma.alerta.findFirst({
+      where: { id: alertaId, espacoId },
+      select: SELECAO_ALERTA,
+    });
+    return alerta ? { ...alerta, criadoEm: lerDataHora(alerta.criadoEm) } : null;
+  }
+
+  async marcarLido(espacoId: string, alertaId: string, lido: boolean): Promise<void> {
+    await this.prisma.alerta.updateMany({ where: { id: alertaId, espacoId }, data: { lido } });
+  }
+
+  /** Alertas de faturas apagadas, localizados pela chave (R5). */
+  async apagarPorChaves(
+    espacoId: string,
+    chaves: readonly string[],
+    cliente: ClienteBanco,
+  ): Promise<void> {
+    await cliente.alerta.deleteMany({ where: { espacoId, chave: { in: [...chaves] } } });
+  }
+
+  /** Alertas `ENVELOPE` de um envelope apagado, de todas as faixas e meses (R10). */
+  async apagarPorPrefixo(espacoId: string, prefixo: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.alerta.deleteMany({
+      where: { espacoId, tipo: 'ENVELOPE', chave: { startsWith: prefixo } },
+    });
   }
 }

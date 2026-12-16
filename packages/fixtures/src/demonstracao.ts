@@ -227,6 +227,70 @@ export function montarDadosDaConexao(entrada: {
   };
 }
 
+/**
+ * Sincronização (ADR-12): as transações da carga que ainda não existem na conexão, ligadas às
+ * contas e faturas já gravadas e categorizadas pela R7. Contas e faturas não têm identificador
+ * externo, então a conta é reencontrada pelo apelido dentro da conexão e a fatura pelo par conta e
+ * vencimento. As transações que já existem ficam de fora, e com elas a categoria manual.
+ */
+export function montarTransacoesDaSincronizacao(entrada: {
+  carga: CargaResolvida;
+  contas: readonly { id: string; apelido: string }[];
+  faturas: readonly { id: string; contaId: string; vencimento: Data }[];
+  existentes: readonly { contaId: string; idExterno: string }[];
+  regras: readonly RegraEntrada[];
+  gerarId: () => string;
+}): TransacaoDemonstracao[] {
+  const { carga } = entrada;
+  const contaPorApelido = new Map(entrada.contas.map((conta) => [conta.apelido, conta.id]));
+  const contaIds = new Map<string, string>();
+  for (const conta of carga.contas) {
+    const id = contaPorApelido.get(conta.apelido);
+    if (id) {
+      contaIds.set(conta.chave, id);
+    }
+  }
+  const faturaIds = new Map<string, string>();
+  for (const fatura of carga.faturas) {
+    const contaId = contaIds.get(fatura.conta);
+    const gravada = entrada.faturas.find(
+      (item) => item.contaId === contaId && item.vencimento === fatura.vencimento,
+    );
+    if (gravada) {
+      faturaIds.set(`${fatura.conta}:${fatura.chave}`, gravada.id);
+    }
+  }
+  const existentes = new Set(
+    entrada.existentes.map((transacao) => `${transacao.contaId}:${transacao.idExterno}`),
+  );
+
+  return carga.transacoes.flatMap((transacao) => {
+    const contaId = contaIds.get(transacao.conta);
+    if (!contaId || existentes.has(`${contaId}:${transacao.idExterno}`)) {
+      return [];
+    }
+    return [
+      {
+        id: entrada.gerarId(),
+        contaId,
+        categoriaId: categorizarDescricao(transacao.descricao, entrada.regras, CATEGORIA_OUTROS_ID),
+        faturaId: transacao.fatura
+          ? (faturaIds.get(`${transacao.conta}:${transacao.fatura}`) ?? null)
+          : null,
+        data: transacao.data,
+        descricao: transacao.descricao,
+        valorCentavos: transacao.valorCentavos,
+        tipo: transacao.tipo,
+        parcelaAtual: transacao.parcelaAtual,
+        parcelasTotal: transacao.parcelasTotal,
+        compraId: transacao.compraId,
+        idExterno: transacao.idExterno,
+        categoriaManual: false,
+      },
+    ];
+  });
+}
+
 function calcularExpiracaoDoCenario(conexao: ConexaoDeCenario, agora: Instante): string {
   if (conexao.expiraEmDiasAPartirDeHoje !== null) {
     return somarDiasAoInstante(agora, conexao.expiraEmDiasAPartirDeHoje);

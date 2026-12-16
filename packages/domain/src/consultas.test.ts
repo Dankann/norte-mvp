@@ -6,6 +6,7 @@ import {
   paginar,
   TAMANHO_PAGINA_MAXIMO,
   TAMANHO_PAGINA_PADRAO,
+  validarConsultaEnvelopes,
   validarConsultaTransacoes,
   validarPaginacao,
 } from './consultas.js';
@@ -82,5 +83,18 @@ describe('filtros de GET /transacoes', () => {
     expect(
       validarConsultaTransacoes({ de: '01/12/2026', tamanho: 500 }).map((detalhe) => detalhe.campo),
     ).toEqual(['tamanho', 'de']);
+  });
+});
+
+describe('consulta de GET /envelopes', () => {
+  it('aceita mes ausente ou no formato AAAA-MM', () => {
+    expect(validarConsultaEnvelopes({})).toEqual([]);
+    expect(validarConsultaEnvelopes({ mes: '2026-12' })).toEqual([]);
+  });
+
+  it('recusa mes fora do formato ou com mês inexistente', () => {
+    for (const mes of ['2026-13', '2026-1', '12/2026', '']) {
+      expect(validarConsultaEnvelopes({ mes }).map((detalhe) => detalhe.campo)).toEqual(['mes']);
+    }
   });
 });

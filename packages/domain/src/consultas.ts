@@ -1,7 +1,8 @@
 import type { ConsultaPaginada, Paginado } from './contratos/comum.js';
 import type { DetalheErro } from './contratos/erros.js';
+import type { ConsultaEnvelopes } from './contratos/envelopes.js';
 import type { ConsultaTransacoes } from './contratos/transacoes.js';
-import { validarData, type Data } from './datas.js';
+import { validarData, validarMes, type Data } from './datas.js';
 
 export const PAGINA_INICIAL = 1;
 export const TAMANHO_PAGINA_PADRAO = 20;
@@ -70,6 +71,14 @@ export function validarConsultaTransacoes(consulta: ConsultaTransacoes): Detalhe
     }
   }
   return detalhes;
+}
+
+/** `GET /envelopes`: `mes` é opcional e, quando vem, segue `AAAA-MM`. */
+export function validarConsultaEnvelopes(consulta: ConsultaEnvelopes): DetalheErro[] {
+  if (consulta.mes !== undefined && !validarMes(consulta.mes)) {
+    return [{ campo: 'mes', mensagem: 'mes deve estar no formato AAAA-MM.' }];
+  }
+  return [];
 }
 
 /**
