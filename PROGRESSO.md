@@ -4,11 +4,11 @@
 
 | Etapa | Estado |
 |---|---|
-| 1. Esqueleto do monorepo | Concluída, aguardando revisão e commit |
-| 2. `packages/domain` | Concluída, aguardando revisão e commit |
-| 3. `packages/fixtures` | Concluída, aguardando revisão e commit |
-| 4. Base da API | Concluída, aguardando revisão e commit. `npm run db:reset` fica para o usuário rodar no terminal |
-| 5. Recursos da API | Não iniciada |
+| 1. Esqueleto do monorepo | Concluída, commit `ae28979` |
+| 2. `packages/domain` | Concluída, commit `2bcc9b8` |
+| 3. `packages/fixtures` | Concluída, commit `0dd3619` |
+| 4. Base da API | Concluída, commit `ad74d8b`. `npm run db:reset` fica para o usuário rodar no terminal |
+| 5. Recursos da API | Em andamento. Primeira metade no commit `2d6add8`, auditada nesta sessão |
 | 6. Base do frontend | Não iniciada |
 | 7. Telas | Não iniciada |
 | 8. Modo demonstração | Não iniciada |
@@ -388,6 +388,66 @@ Na primeira tentativa, `npm run db:up` falhou com "Bind for 127.0.0.1:5432 faile
 1. Mensagens de validação. `standards.md` define o formato de `detalhes`, mas não os textos. Escrevi mensagens curtas em português em cada DTO.
 2. Status HTTP fora da tabela de erros (por exemplo 405 e 413). Viram `ENTRADA_INVALIDA` com 400.
 3. Usuários criados pelo cadastro somem no `db:seed` e no `db:reset`. A especificação não diz se o seed preserva dados do usuário; como `db:reset` recria tudo, o seed faz o mesmo.
+
+## Etapa 5, primeira metade
+
+Entregue no commit `2d6add8` por uma sessão anterior, que foi interrompida duas vezes antes do aceite por HTTP e deste registro. Esta seção foi escrita a partir do código e da auditoria feita na sessão seguinte.
+
+### O que foi entregue
+
+| Rota | Módulo | Status de sucesso |
+|---|---|---|
+| `GET /instituicoes`, `GET /categorias` | `catalogo` | 200 |
+| `GET /conexoes`, `POST /conexoes` | `conexoes` | 200 e 201 |
+| `POST /conexoes/{id}/sincronizar`, `POST /conexoes/{id}/renovar` | `conexoes` | 200 |
+| `DELETE /conexoes/{id}` | `conexoes` | 204, sem corpo |
+| `GET /contas` | `contas` | 200 |
+| `GET /resumo` | `resumo` | 200 |
+| `GET /comprometido?dias=` | `comprometido` | 200 |
+| `GET /alertas`, `PATCH /alertas/{id}` | `alertas` | 200 |
+| `GET /transacoes`, `PATCH /transacoes/{id}` | `transacoes` | 200 |
+| `GET /envelopes`, `POST /envelopes`, `PATCH /envelopes/{id}`, `DELETE /envelopes/{id}` | `envelopes` | 200, 201, 200 e 204 |
+
+- Todos os controllers financeiros usam `@RotaFinanceira()` na classe e `@MembroAtual()`; o `espacoId` vem sempre do token.
+- DTOs com `class-validator`: `CriarConexaoDto`, `RenovarConexaoDto`, `ConsultaComprometidoDto`, `MarcarAlertaDto`, `ConsultaTransacoesDto`, `ReclassificarTransacaoDto`, `CriarEnvelopeDto`, `AlterarEnvelopeDto`, `ConsultaEnvelopesDto`, mais os comuns `IdParamDto` (uuid) e `ConsultaPaginadaDto`.
+- `ConexaoService` concentra conectar, sincronizar (manual com auditoria e do agendador sem), renovar, revogar (R5 em `revogarNaTransacao`, reaproveitada pela remoção de membro) e a exclusão por inteiro da R15 (`excluirPorInteiroNaTransacao`). `marcarVencidas` é o único caminho para `EXPIRADA`.
+- `TransacaoBanco` (`src/prisma/transacao-banco.ts`) abre a transação do Prisma e entrega o cliente aos repositories, que o recebem como último parâmetro.
+- No domínio entraram `listarChavesAlertaDasFaturas` e `montarPrefixoChaveAlertaEnvelope`, e na carga `montarTransacoesDaSincronizacao`, que com `montarDadosDaConexao` serve ao `POST /conexoes` e à sincronização pela `FonteDadosService`.
+
+### Auditoria desta sessão
+
+Comparei cada rota com `business-rules.md`, `standards.md` e a tabela de rotas. Todas estão registradas no `AppModule`, têm DTO onde recebem corpo ou consulta, e devolvem os status da tabela de `standards.md`. Os testes exigidos já existiam:
+
+| Exigência | Onde |
+|---|---|
+| R2, inclusive o exemplo do Marcos com uma `EXPIRADA`, e `REVOGADA` fora da conta | `conexao.service.spec.ts`, bloco "R2: limite do plano Free" |
+| R4: revogar e renovar por quem não consentiu respondem 403 | `conexao.service.spec.ts` |
+| R5: os quatro passos na ordem, numa transação, conexão `REVOGADA`, alertas de fatura apagados pela chave, auditoria e recálculo depois | `conexao.service.spec.ts`, bloco "DELETE /conexoes/{id}" |
+| Sincronização idempotente e `categoria_manual` preservada | `conexao.service.spec.ts` |
+| Passagem para `EXPIRADA` na listagem e na sincronização | `conexao.service.spec.ts` |
+| 409 de sincronizar (`EXPIRADA` e `REVOGADA`) e de renovar (`REVOGADA`, outra `ATIVA` da mesma instituição), 403 `LIMITE_PLANO` de renovar | `conexao.service.spec.ts` |
+| R1 (404) para conexão, transação, envelope e alerta | specs de cada service |
+| R1 para conta | Não há rota de conta por id. A listagem de `GET /contas` e o filtro de cada método do repository estão cobertos em `conta.service.spec.ts` e `prisma/isolamento.spec.ts` |
+
+Não encontrei falta que pedisse código novo nesta parte.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 268, fixtures 87, api 129 (15 suítes Jest), web 1 |
+
+### Decisões
+
+- `GET /alertas` lê os alertas do espaço e pagina em memória com `paginar` e `ordenarPorCriadoEmDesc` do domínio, a mesma ordem do modo demonstração. `GET /transacoes` faz o mesmo com `filtrarTransacoes` e `ordenarTransacoes`.
+- `DELETE /envelopes/{id}` apaga os alertas `ENVELOPE` pelo prefixo `ENVELOPE:<envelopeId>:` e o envelope na mesma transação.
+- O cálculo do resumo, do comprometido e do envelope chama `calcularResumo`, `calcularComprometido` e `montarEnvelopeResposta` do domínio. Nada é recalculado na API.
+
+### Dificuldades
+
+A sessão que escreveu esta metade foi interrompida duas vezes: o código ficou commitado, mas o aceite por HTTP e este registro ficaram para a sessão seguinte.
 
 ## Pendências para as próximas etapas
 
