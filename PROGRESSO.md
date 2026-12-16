@@ -691,6 +691,79 @@ O Docker não respondeu (`docker info` uma vez, sem resposta em 15 s) e, por ins
 3. Conferência visual da área logada com dados reais em 360 px e em 1280 px. O layout já foi conferido nas duas larguras com respostas fixas no navegador.
 4. Login do administrador indo para `/admin` e sem acesso às rotas financeiras, com o banco.
 
+## Etapa 7, telas prioritárias
+
+Conexões, painel, comprometido detalhado e central de alertas. As demais telas da etapa 7 foram feitas em paralelo, em outra sessão.
+
+### O que foi entregue
+
+| Tela | Conteúdo |
+|---|---|
+| Conexões (`paginas/conexoes`) | Lista com instituição, selo de status, escopos, quem consentiu, data do consentimento, validade e última sincronização. Aviso "o consentimento expira em N dias" pela `verificarAvisoExpiracao` do domínio (15 dias ou menos, R6). Conexão `EXPIRADA` com aviso de dados desatualizados e sem o botão de sincronizar. Sincronizar para qualquer membro; renovar (prazo de 3, 6 ou 12 meses) e revogar só para quem consentiu. Para o outro membro os dois botões ficam desabilitados, com a explicação ligada por `aria-describedby`. Revogar abre uma confirmação que explica o efeito da R5. Recusa da API em qualquer ação aparece no próprio cartão |
+| Conectar | Formulário na própria tela: instituição do catálogo em botões de opção (as que já têm conexão `ATIVA` aparecem desabilitadas, com "Já conectada"), escopos em caixas de seleção (ao menos um), prazo de 3, 6 ou 12 meses. `LIMITE_PLANO` mostra o aviso "Limite do plano Free" com a mensagem da API, que indica o Norte+. No sucesso o formulário fecha, a lista mostra a conexão nova e os hooks invalidam resumo, comprometido, alertas e contas |
+| Painel (`paginas/painel`) | Saldo consolidado, comprometido em 30 dias e livre para gastar (negativo com sinal e em `saida-texto`, com uma frase que explica o negativo). Saldo por instituição e por tipo de conta em gráfico de barras do Recharts 3, com as cores dos tokens por variável CSS, e os mesmos números em tabela junto do gráfico. Cartões com apelido, fatura aberta e limite. Aviso de conexões desatualizadas, atalhos para comprometido, alertas e conexões, e estado vazio que leva a conectar |
+| Comprometido (`paginas/comprometido`) | Campo da janela em dias (1 a 90, padrão 30, conferido antes de chamar a API), total da API em destaque e as listas de faturas, parcelas futuras e assinaturas, cada item com descrição, data, valor e apelido da conta vindo de `GET /contas` |
+| Alertas (`paginas/alertas`) | Lista paginada (20 por página) com tipo, mensagem, data, selo "Não lido" e borda de marca nos não lidos, "Lido" nos demais, botão de marcar como lido ou como não lido e estado vazio |
+
+Todas as telas têm carregando, vazio e erro com "Tentar de novo" pelo `ConteudoDaConsulta`.
+
+### Mudanças em arquivos compartilhados
+
+| Arquivo | Mudança |
+|---|---|
+| `componentes/rotulos.ts` | Acrescentados `ROTULO_ESCOPO`, `ROTULO_TIPO_INSTITUICAO`, `ROTULO_TIPO_CONTA`, `ROTULO_STATUS_CONEXAO` e `ROTULO_TIPO_ALERTA`. Os dois rótulos que já existiam não mudaram |
+| `componentes/formatarDatas.ts` (novo, com teste) | `formatarData` ("2026-12-15" vira "15/12/2026") e `formatarDataDoInstante`, que passa a data e hora da API por `converterInstanteEmData` do domínio, no dia de São Paulo |
+
+`api/`, `rotas.tsx` e `testes/` ficaram como estavam.
+
+### Testes
+
+| Arquivo | O que confere |
+|---|---|
+| `paginas/conexoes/PaginaConexoes.test.tsx` | Lista carregada com datas e quem consentiu; aviso de expiração em 5 dias; conexão expirada sem sincronizar; renovar e revogar indisponíveis para quem não consentiu; revogação só depois da confirmação; conectar com sucesso, com o corpo enviado; escopo obrigatório; `LIMITE_PLANO` com a indicação do Norte+; recusa da API numa ação; erro ao carregar |
+| `paginas/painel/PaginaPainel.test.tsx` | Valores carregados; tabelas por instituição e por tipo; livre negativo do Marcos (-56980) como "-R$ 569,80" em `text-saida-texto`; aviso de conexão desatualizada; estado vazio; erro |
+| `paginas/comprometido/PaginaComprometido.test.tsx` | Total e as três listas com data e apelido; a janela escolhida vai para a API; janela fora de 1 a 90 não chama a API; erro |
+| `paginas/alertas/PaginaAlertas.test.tsx` | Tipo, mensagem, data e marcador de não lido; marcar como lido envia `PATCH` com `{ lido: true }`; estado vazio; erro |
+| `componentes/formatarDatas.test.ts` | Formato da data, data inválida e virada de dia em São Paulo |
+
+A tela de conexões fixa o relógio só para `Date` (`vi.useFakeTimers({ toFake: ['Date'] })`), porque o aviso de expiração depende de hoje.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: api 197, web 77 (13 arquivos, com os da outra sessão), domain 269, fixtures 87 |
+| `npm run build` | Passou. O aviso do Vite sobre pedaço maior que 500 kB apareceu com a entrada do Recharts; é aviso, não erro |
+| `npx prettier --check .` | Sem diferença |
+| `docker info` (limite de 15 s) | Sem resposta do daemon |
+| Navegador, 360 px e 1280 px | Vite numa porta própria, com o `fetch` da página trocado por respostas fixas (dados no formato do Marcos, uma conexão expirada, uma de outro membro e a recusa `LIMITE_PLANO`). `scrollWidth` igual à largura da janela no painel, em conexões, no comprometido e nos alertas, nas duas larguras. Gráficos desenhados, livre negativo em vermelho de texto, aviso de limite no formulário. O processo do Vite foi encerrado |
+
+### Decisões
+
+**Revogar e renovar para o outro membro.** Os botões aparecem desabilitados, com a explicação "Só {nome}, que deu o consentimento, pode renovar ou revogar esta conexão." Se a API recusar mesmo assim, a mensagem dela aparece no cartão.
+
+**Conexão revogada.** Continua na lista, como histórico, sem ações. Expirada não mostra "Sincronizar", porque a API responde 409; renovar continua disponível para quem consentiu.
+
+**Confirmação de revogação.** Um bloco dentro do cartão, com o efeito da R5 em lista e os botões "Confirmar revogação" e "Cancelar". Não há biblioteca de diálogo, e o `<dialog>` modal não roda no jsdom.
+
+**Gráfico.** Barras horizontais, uma por instituição ou por tipo, com o nome no eixo e a tabela ao lado; a cor não é o único sinal. O gráfico fica em `aria-hidden` e sem `accessibilityLayer`, porque a tabela já leva os números ao leitor de tela e ao teclado. Cores por `var(--color-marca)`, `var(--color-entrada)` e `var(--color-investimento)`, e os marcadores da tabela pelas classes dos mesmos tokens.
+
+**Prazo padrão.** O formulário de conectar e o de renovar começam em 12 meses.
+
+**Janela do comprometido.** Só muda ao enviar o campo, para não chamar a API a cada tecla.
+
+### Definições que faltaram
+
+1. Formatação de data para a tela. O domínio não tem; `formatarDatas.ts` do web só reordena o texto da data, depois de `converterInstanteEmData`. A última sincronização aparece só com a data.
+2. Subtotais do comprometido. `GET /comprometido` não devolve subtotal por grupo, e somar na tela seria recalcular. Cada grupo mostra a quantidade de itens e o total geral vem da API.
+3. Conta de um item do comprometido que não aparece em `GET /contas`. A tela mostra "Conta não encontrada".
+
+### Aceites com banco pendentes
+
+O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo o fluxo "conectar a quarta instituição da Camila e ver o painel mudar": entrar como Camila, conectar a Carteira Trocado pela tela, ver o saldo consolidado e o livre para gastar mudarem no painel e rodar `npm run db:seed` de novo. O fluxo está coberto com `fetch` simulado nos testes de conexões.
+
 ## Pendências para as próximas etapas
 
 - Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
