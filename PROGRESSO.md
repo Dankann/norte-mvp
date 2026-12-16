@@ -5,7 +5,7 @@
 | Etapa | Estado |
 |---|---|
 | 1. Esqueleto do monorepo | Concluída, aguardando revisão e commit |
-| 2. `packages/domain` | Não iniciada |
+| 2. `packages/domain` | Concluída, aguardando revisão e commit |
 | 3. `packages/fixtures` | Não iniciada |
 | 4. Base da API | Não iniciada |
 | 5. Recursos da API | Não iniciada |
@@ -107,6 +107,84 @@ Decisão que resolveu o bloqueio: TypeScript 6 em todos os workspaces, registrad
 **Jest e Nest 12.** O primeiro teste de Jest em CommonJS falhou com `Must use import to load ES Module: @nestjs/common/index.js`. A mensagem do Jest aponta o Node 24.9 como requisito para `require(esm)`. Por isso a API e os pacotes são ESM, como descrito nas decisões. O Jest em modo ESM usa um recurso experimental do Node (`--experimental-vm-modules`) e imprime um aviso na saída dos testes. O aviso vem do Node, não do lint.
 
 **Instalação de workspace novo.** `npm install -w @norte/x pacote` ignora o workspace que ainda não foi ligado ao lock, e avisa só com `no workspace folder present`. Foi preciso rodar `npm install` uma vez antes e repetir a instalação dos pacotes de cada workspace.
+
+## Etapa 2: `packages/domain`
+
+### O que foi entregue
+
+Funções puras em `packages/domain/src`, cada uma com teste Vitest ao lado. Nenhuma lê banco, rede ou relógio, com uma exceção: `obterHoje`, que aceita o instante por parâmetro.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `datas.ts` | Tipos `Data` (`AAAA-MM-DD`), `Mes` (`AAAA-MM`), `Instante` e `Janela`. `obterHoje`, `converterInstanteEmData`, `somarDias`, `somarMeses` (com ajuste para o último dia do mês), `calcularDiferencaEmDias`, `criarJanela`, `estaNaJanela`, `obterMes`, `obterUltimoDiaDoMes`, `listarOcorrenciasDoDia`, `somarMesesAoInstante`, `somarDiasAoInstante`, `calcularDiasAteExpirar`, `verificarInstantePassado`, `validarData`, `validarMes`. Fuso pelo `Intl.DateTimeFormat`, sem biblioteca |
+| `dinheiro.ts` | `formatarReais`, `converterDecimalEmCentavos`, `converterCentavosEmDecimal`, `formatarMesPorExtenso` |
+| `entradas.ts` | Entradas mínimas dos cálculos: `ContaEntrada`, `FaturaEntrada`, `TransacaoEntrada`, `RecorrenciaEntrada`, `EnvelopeEntrada`, `ConexaoEntrada`, `EstadoFinanceiro` |
+| `comprometido.ts` | R8: `calcularComprometido` e as partes (`listarFaturasComprometidas`, `projetarParcelasFuturas`, `listarParcelasComprometidas`, `listarRecorrenciasComprometidas`), `validarDiasComprometido` |
+| `livre-para-gastar.ts` | R9: `calcularSaldoConsolidado`, `calcularLivreParaGastar`, `agruparSaldoPorInstituicao`, `agruparSaldoPorTipo`, `listarCartoes`, `contarConexoesDesatualizadas` e `calcularResumo`, que monta `GET /resumo` |
+| `envelopes.ts` | R10: `FAIXAS_ENVELOPE`, `calcularConsumoEnvelope`, `calcularPercentualEnvelope`, `verificarFaixaAtingida`, `listarFaixasAtingidas`, `obterMaiorFaixaPorPercentual`, `montarEnvelopeResposta` |
+| `alertas.ts` | R10, R11 e R14: `calcularAlertas` devolve `{ tipo, chave, mensagem }` para o upsert. Funções de chave e de mensagem com os textos literais |
+| `categorizacao.ts` | R7 e taxa da R13: `normalizarTexto`, `encontrarRegra`, `categorizarDescricao`, `definirCategoriaNaImportacao`, `calcularTaxaCategorizacaoAutomatica` |
+| `planos.ts` | R2 e R3: limite de conexões ativas, `permitirNovaConexaoAtiva`, `permitirConvite`, `avaliarAlteracaoUsuarioAdmin` |
+| `conexoes.ts` | Escopos (normalizar, gravar, ler, tipos de conta por escopo), expiração e aviso de 15 dias (R6), conexão vencida, e as decisões de conectar, renovar, sincronizar e revogar |
+| `espaco.ts` | Primeiro nome, "Espaço de <primeiro nome>", validade de 7 dias do convite, decisões de criar e aceitar convite (R3), remover membro e excluir conta (R15) |
+| `acesso.ts` | Senha mínima, validade do token, login de bloqueado, conferência do guard, acesso do administrador |
+| `erros.ts` | `Recusa`, mensagens padrão por código, `montarErroResposta` |
+| `consultas.ts` | Paginação (`validarPaginacao`, `normalizarPaginacao`, `calcularDeslocamento`, `paginar`) e filtros de `GET /transacoes` |
+| `ordenacao.ts` | As ordens de listas de `standards.md`, com colação `pt-BR` |
+| `exportacao.ts` | `gerarCsvTransacoes` para `formato=csv` |
+| `contratos/` | Enums iguais aos do banco (como listas `as const` e tipos), códigos de erro e status HTTP, corpo de erro, `Paginado<T>`, `TokenPayload` e os tipos de requisição, consulta e resposta de todas as rotas |
+| `index.ts` | Exporta tudo |
+
+`src/testes/cenarios.ts` monta os estados de Camila, Rodrigo e Letícia e Marcos com hoje em 2026-12-15, para os testes. Ele fica fora do build (`tsconfig.build.json`).
+
+Os pacotes `fixtures`, `api` e `web` não precisaram de mudança: o único símbolo provisório que eles importavam, `FUSO_HORARIO`, continua exportado por `datas.ts`.
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm test -w @norte/domain` | Passou: 16 arquivos, 259 testes |
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 259, fixtures 1, api 1 (Jest), web 1 |
+| `npx prettier --check .` | Sem diferença |
+
+Os testes cobrem cada exemplo de `business-rules.md`: R7 (os três exemplos), R8 (a tabela de datas, o fim de mês 2027-01-31, a ocorrência dupla e a simples, o total de R$ 1.701,50 da Camila, fatura `PAGA` fora, só a maior `parcela_atual` projeta, parcelada sem `compra_id`), R9 (R$ 1.248,50, -R$ 569,80 e o consolidado com as quebras), R10 (a tabela com limite de R$ 800,00 e o percentual 109), R11 (os três casos), R14 (n igual a 2, 0, 4 e -1, e os textos de 1 dia, 2 dias e hoje), R2, R3, R6 (2026-12-15 mais 6 meses dá 2027-06-15, aviso com 15 dias), a taxa de 75%, os alertas das três personas e as datas de fim de mês, fevereiro bissexto e não bissexto e virada de ano. Nenhum teste depende do dia em que roda.
+
+### Decisões
+
+- Respostas de autenticação. Cadastro, login e aceite de convite devolvem `TokenResposta { token }`. A tela busca o resto em `GET /me`.
+- `GET /me`. `MeResposta { usuario, espaco }`, com `espaco` nulo para o administrador. O espaço traz `id`, `nome`, `plano`, `papel` (o papel do usuário) e `criadoEm`.
+- Nomes de exibição. Seguem o padrão de `GET /envelopes`: o id e, ao lado, o nome com o nome da entidade (`instituicaoId` e `instituicao`, `usuarioId` e `usuario`, `contaId` e `conta`).
+- Conexão. `ConexaoResposta` traz `escopos` como lista, `tipoInstituicao` e quem consentiu (`usuarioId`, `usuario`). A tela calcula o aviso de expiração com `verificarAvisoExpiracao`.
+- Convite. `ConviteResposta` traz o `token` também em `GET /espaco`, porque a tela precisa remontar o link.
+- Transação. `TransacaoResposta` traz todas as colunas, inclusive `compraId` e `idExterno`, mais conta e instituição.
+- Ordem dentro de `/resumo`. `porInstituicao` sai por nome e só com instituições que têm conta somada no consolidado. `porTipo` sai na ordem corrente, poupança e investimento, só com os tipos que têm conta. `cartoes` sai por apelido.
+- Itens de `/comprometido`. A descrição da fatura é "Fatura do {apelido}" e a da parcela é "{descrição} ({n}/{total})". A recorrência usa a própria descrição. Cada parte sai em ordem de data.
+- Faixa na tela. `obterMaiorFaixaPorPercentual` deriva a faixa do `percentual` que a API devolve. Como o percentual é truncado, o resultado é igual ao da comparação em centavos, e a tela não refaz o consumo.
+- Ordem das checagens de `POST /conexoes`. Instituição inativa (409), conexão ativa repetida (409) e só então o limite do plano (403).
+- Desempate de regras. Duas regras que casam com a mesma `ordem` desempatam pelo id.
+- Taxa de categorização. Percentual inteiro, truncado para baixo, e zero sem transações.
+- Mensagens de erro. Há uma mensagem padrão por código e mensagens próprias para cada recusa de regra, para que API e MSW respondam o mesmo texto. As de limite de plano citam o Norte+.
+- CSV. Colunas `data,descricao,tipo,valor,categoria,conta,instituicao`, separador vírgula, linhas em CRLF, valor decimal positivo com ponto ("150.00") e o sentido na coluna `tipo`.
+- Somar meses a um instante. A soma é feita no calendário de São Paulo, mantendo o horário local, e o resultado volta em UTC.
+- Ordenação por nome. `Intl.Collator('pt-BR')`. Para a API e o MSW devolverem a mesma ordem, a API deve ordenar com as funções de `ordenacao.ts` e não pela colação do PostgreSQL.
+
+### Definições que faltaram
+
+Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está acima e no código.
+
+1. Item de `/comprometido` sem nome da conta. `standards.md` define o item como `{ descricao, data, valorCentavos, contaId }` e também diz que toda resposta traz o apelido da conta. O contrato seguiu o formato literal; a tela cruza `contaId` com `GET /contas` se precisar do apelido.
+2. Semântica de `q` em `GET /transacoes`. Não está dito se a busca ignora acentos. `filtrarTransacoes` ignora só a caixa, o que o Prisma reproduz com `mode: 'insensitive'`. Ignorar acentos no PostgreSQL pediria a extensão `unaccent`.
+3. Métricas do administrador. Não está dito se "usuários" inclui o administrador nem se "conexões por instituição" conta todas as conexões ou só as ativas. O contrato tem `usuarios` e `conexoesPorInstituicao[].quantidade`; a regra de contagem fica para a etapa 5.
+4. Revogar conexão já revogada. Sem regra. `avaliarRevogacao` responde 409 `CONFLITO`.
+5. Aceite sem token de quem já tem conta. Sem regra para quem envia `{ nome, senha }` com um e-mail já cadastrado. `avaliarAceiteConvite` responde 409 `CONFLITO`.
+6. Titular removendo a si mesmo. A rota remove o segundo titular. `avaliarRemocaoMembro` responde 409 se o alvo é o titular.
+7. Normalização de e-mail. Não está dito se o e-mail é gravado em minúsculas. O aceite compara sem diferenciar caixa (`normalizarEmail`); gravar sempre normalizado fica como recomendação para a etapa 4.
+
+### Dificuldades
+
+Nenhuma com as versões. O Vitest 5 rodou os testes ESM sem configuração.
 
 ## Pendências para as próximas etapas
 
