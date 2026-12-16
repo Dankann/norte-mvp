@@ -8,6 +8,25 @@ export default defineConfig(({ mode }) => ({
   // `public/` guarda só o service worker do MSW, que o modo completo não publica.
   publicDir: mode === 'demo' ? 'public' : false,
   plugins: [react(), tailwindcss()],
+  // Bibliotecas em pedaços próprios, para nenhum passar dos 500 kB do aviso do Vite.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'recharts',
+              test: /node_modules[\\/](recharts|d3-|victory-vendor|es-toolkit|immer|reselect|@reduxjs|redux)/,
+            },
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler|@tanstack)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: { port: 5173, strictPort: true },
   test: {
     environment: 'jsdom',
