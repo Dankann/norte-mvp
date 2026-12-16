@@ -4,8 +4,8 @@ import { useAuditoria } from '../../api/usePrivacidade';
 import { Cartao } from '../../componentes/Cartao';
 import { ConteudoDaConsulta } from '../../componentes/ConteudoDaConsulta';
 import { EstadoVazio } from '../../componentes/EstadoVazio';
-import { Paginacao } from '../extrato/Paginacao';
-import { formatarDataHora } from './formatarDataHora';
+import { Paginacao } from '../../componentes/Paginacao';
+import { formatarDataHora } from '../../componentes/formatarDatas';
 
 const TAMANHO_PAGINA = 20;
 

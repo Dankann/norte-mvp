@@ -6,7 +6,7 @@ import { useExcluirConta } from '../../api/usePrivacidade';
 import { Botao } from '../../componentes/Botao';
 import { Campo } from '../../componentes/Campo';
 import { Cartao } from '../../componentes/Cartao';
-import { Confirmacao } from '../envelopes/Confirmacao';
+import { Confirmacao } from '../../componentes/Confirmacao';
 
 const PALAVRA_DE_CONFIRMACAO = 'EXCLUIR';
 

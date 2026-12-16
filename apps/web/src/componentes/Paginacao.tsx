@@ -1,4 +1,4 @@
-import { Botao } from '../../componentes/Botao';
+import { Botao } from './Botao';
 
 export interface PaginacaoProps {
   /** Nome da navegação para leitor de tela, como "Páginas do extrato". */

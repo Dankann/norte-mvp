@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarData, formatarDataDoInstante } from './formatarDatas';
+import { formatarData, formatarDataDoInstante, formatarDataHora } from './formatarDatas';
 
 describe('formatarDatas', () => {
   it('mostra a data no formato dia, mês e ano', () => {
@@ -12,5 +12,9 @@ describe('formatarDatas', () => {
 
   it('usa o dia de São Paulo para um instante da madrugada em UTC', () => {
     expect(formatarDataDoInstante('2027-01-01T02:00:00.000Z')).toBe('31/12/2026');
+  });
+
+  it('mostra dia e hora no horário de São Paulo', () => {
+    expect(formatarDataHora('2026-12-15T15:04:05.000Z')).toBe('15/12/2026, 12:04');
   });
 });

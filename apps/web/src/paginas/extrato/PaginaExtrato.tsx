@@ -11,7 +11,7 @@ import { ConteudoDaConsulta } from '../../componentes/ConteudoDaConsulta';
 import { EstadoVazio } from '../../componentes/EstadoVazio';
 import { FILTROS_VAZIOS, FiltrosExtrato, temFiltro, type Filtros } from './FiltrosExtrato';
 import { ItemTransacao } from './ItemTransacao';
-import { Paginacao } from './Paginacao';
+import { Paginacao } from '../../componentes/Paginacao';
 
 const TAMANHO_PAGINA = 20;
 

@@ -5,7 +5,7 @@ import { Botao } from '../../componentes/Botao';
 import { formatarDataDoInstante } from '../../componentes/formatarDatas';
 import { ROTULO_ESCOPO, ROTULO_STATUS_CONEXAO } from '../../componentes/rotulos';
 import { SeloStatus, type TomSelo } from '../../componentes/SeloStatus';
-import { Confirmacao } from '../envelopes/Confirmacao';
+import { Confirmacao } from '../../componentes/Confirmacao';
 
 const TOM_STATUS: Readonly<Record<StatusConexao, TomSelo>> = {
   ATIVA: 'entrada',

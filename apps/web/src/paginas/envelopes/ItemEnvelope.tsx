@@ -11,7 +11,7 @@ import { Botao } from '../../componentes/Botao';
 import { Campo } from '../../componentes/Campo';
 import { SeloStatus, type TomSelo } from '../../componentes/SeloStatus';
 import { ValorDinheiro } from '../../componentes/ValorDinheiro';
-import { Confirmacao } from './Confirmacao';
+import { Confirmacao } from '../../componentes/Confirmacao';
 import { formatarReaisParaCampo, lerReaisEmCentavos } from './valorEmReais';
 
 interface AparenciaFaixa {

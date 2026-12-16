@@ -4,7 +4,7 @@ import { useRemoverMembro } from '../../api/useEspaco';
 import { Botao } from '../../componentes/Botao';
 import { SeloStatus } from '../../componentes/SeloStatus';
 import { ROTULO_PAPEL_ESPACO } from '../../componentes/rotulos';
-import { Confirmacao } from '../envelopes/Confirmacao';
+import { Confirmacao } from '../../componentes/Confirmacao';
 
 export interface ItemMembroProps {
   membro: MembroResposta;

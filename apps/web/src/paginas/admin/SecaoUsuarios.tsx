@@ -3,7 +3,7 @@ import { useAdminUsuarios } from '../../api/useAdmin';
 import { Cartao } from '../../componentes/Cartao';
 import { ConteudoDaConsulta } from '../../componentes/ConteudoDaConsulta';
 import { EstadoVazio } from '../../componentes/EstadoVazio';
-import { Paginacao } from '../extrato/Paginacao';
+import { Paginacao } from '../../componentes/Paginacao';
 import { ItemUsuario } from './ItemUsuario';
 
 const TAMANHO_PAGINA = 20;

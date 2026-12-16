@@ -2,7 +2,7 @@ import type { RegraCategorizacaoResposta } from '@norte/domain';
 import { useState } from 'react';
 import { useExcluirRegra } from '../../api/useAdmin';
 import { Botao } from '../../componentes/Botao';
-import { Confirmacao } from '../envelopes/Confirmacao';
+import { Confirmacao } from '../../componentes/Confirmacao';
 
 export function ItemRegra({ regra }: { regra: RegraCategorizacaoResposta }) {
   const excluir = useExcluirRegra();

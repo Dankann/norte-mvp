@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { obterMensagemDeErro } from '../../api/cliente';
-import { Botao } from '../../componentes/Botao';
+import { obterMensagemDeErro } from '../api/cliente';
+import { Botao } from './Botao';
 
 export interface ConfirmacaoProps {
   titulo: string;
