@@ -8,10 +8,10 @@
 | 2. `packages/domain` | Concluída, commit `2bcc9b8` |
 | 3. `packages/fixtures` | Concluída, commit `0dd3619` |
 | 4. Base da API | Concluída, commit `ad74d8b`. `npm run db:reset` fica para o usuário rodar no terminal |
-| 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e o deste registro. Ver "Aceites com banco pendentes" |
-| 6. Base do frontend | Código concluído, aceite com banco pendente. Commits `0a5fd15` e o deste registro. Ver "Aceites com banco pendentes" da etapa 6 |
-| 7. Telas | Não iniciada |
-| 8. Modo demonstração | Não iniciada |
+| 5. Recursos da API | Código concluído, aceite com banco pendente. Commits `2d6add8`, `36bc49e`, `c96cedc`, `b625510`, `e6647d2` e `e6f0824`. Ver "Aceites com banco pendentes" |
+| 6. Base do frontend | Código concluído, aceite com banco pendente. Commits `0a5fd15` e `428d84b`. Ver "Aceites com banco pendentes" da etapa 6 |
+| 7. Telas | Commitada. Telas prioritárias em `b8b23fa`, `d6d1c98` e `2349951`; demais telas de `c131a46` a `b308e27`. O fluxo "conectar a quarta instituição da Camila" no modo completo fica pendente por falta de banco; no modo demonstração ele foi conferido na etapa 8 |
+| 8. Modo demonstração | Concluída. Commits `8629fd6`, `5b50f3e`, `e30736f`, `bbbeee1`, `396a11a`, `7f5c586` e o deste registro |
 | 9. Fechamento | Não iniciada |
 
 ## Etapa 1: esqueleto do monorepo
@@ -849,12 +849,122 @@ O Docker não respondeu e não foi iniciado. Ficou sem conferir no modo completo
 4. Revogação, exportação real em JSON e CSV, trilha de auditoria e exclusão de conta.
 5. Administração com o usuário admin: métricas, usuários, plano, instituições, categorias e regras.
 
+## Etapa 8: modo demonstração
+
+### O que foi entregue
+
+| Commit | Conteúdo |
+|---|---|
+| `8629fd6` | Limpeza antes dos handlers: `PaginaEmConstrucao` saiu (nenhuma referência); `Confirmacao` e `Paginacao` foram para `componentes/`, com os imports das cinco e das três telas que os usam; `formatarDataHora` entrou em `componentes/formatarDatas.ts`, com teste |
+| `5b50f3e` | Regras que estavam em services da API foram para o domínio, com teste, e a API passou a usá-las: `ordenarMembros`, `ordenarConvites`, `ordenarAlertas` (criadoEm decrescente e depois chave), `ordenarAuditoria` (criadoEm decrescente e depois id), `validarAceiteNovoUsuario`, `validarAlteracaoUsuarioAdmin` e `montarMetricas`. `extrairEstadoFinanceiro` aceita o catálogo do próprio estado, para os nomes alterados pelo administrador no modo demonstração |
+| `e30736f` | `apps/api/src/testes/`: banco em memória com todos os repositories do Prisma, `criarAplicacaoEmMemoria` (a API de verdade sobre HTTP, com guards, pipes, filtro, services e JWT) e uma suíte de fumaça com os valores das personas |
+| `bbbeee1` | `apps/web/public/mockServiceWorker.js` gerado por `npx msw init apps/web/public --no-save` (MSW 3.0.11) e `src/mocks/`: estado da aba, handlers das 40 rotas por recurso, inicialização do worker e o botão "Reiniciar demonstração"; testes dos handlers com `setupServer` |
+| `396a11a` | Contrato entre handlers e API: cenários compartilhados em `@norte/fixtures/contrato`, executados pelos dois lados |
+| `7f5c586` | Build sem aviso: bibliotecas em pedaços próprios (React e Recharts) e ícone embutido no `index.html`, que tirou o 404 de `favicon.ico` do console |
+
+Arquivos de `apps/web/src/mocks/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `estado.ts` | Tabelas da aba a partir de `montarEstadoDeDemonstracao`, leitura do estado financeiro na mesma ordem dos repositories da API, recálculo de alertas por upsert na chave (atualiza só a mensagem, nunca `lido`) e as respostas com nomes de exibição |
+| `demonstracao.ts` | Classe `Demonstracao`: estado, geradores de id, hoje por `obterHoje`, `recalcularAlertas` e `reiniciar`. A carga inicial recalcula os alertas dos três espaços, como o seed |
+| `http.ts` | Caminho `*/api/v1/...`, corpo de erro por `montarErroResposta`, token `demo.<usuarioId>` e as checagens do guard: `avaliarSessao`, usuário ativo e membro, `avaliarAcessoFinanceiro` e `avaliarAcessoAdmin` |
+| `operacoes.ts` | Escritas usadas por mais de um recurso, na ordem dos services: `EXPIRADA` e `EXPIRADO`, R5, exclusão por inteiro da R15 e remoção do espaço |
+| `handlers/*.ts` | Autenticação, conexões, leituras e escritas financeiras, espaço e convites, privacidade e admin. O último handler responde 404 `NAO_ENCONTRADO` a qualquer outro pedido para `/api/v1` |
+| `iniciar.tsx` | Registra o worker e devolve o botão de reinício para `main.tsx` |
+| `ControleDemonstracao.tsx` | Botão fixo "Reiniciar demonstração": restaura a carga e chama `resetQueries` do TanStack Query |
+
+Os handlers recalculam os alertas depois de conectar, sincronizar, renovar, revogar, reclassificar, criar e alterar envelope, remover membro e excluir conta com outro membro. Gravam `EXPIRADA` na sincronização e na leitura da lista de conexões. Não há agendador.
+
+### Comandos e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: api 231 (23 suítes Jest), web 145 (19 arquivos), domain 279, fixtures 88. O aviso do Node sobre `--experimental-vm-modules` no Jest continua, como nas etapas anteriores |
+| `npm run build` | Passou sem aviso. Nenhum pedaço com `setupWorker`, handlers ou carga (procura por `setupWorker` e por uma descrição da carga nos `.js` gerados), e sem `mockServiceWorker.js` em `dist` |
+| `npm run build:demo` | Passou sem aviso. `index.html` com `./assets/...`, `mockServiceWorker.js` na raiz de `dist`, o MSW e os handlers num pedaço separado |
+| `npx prettier --check .` | Sem diferença |
+| `docker info` (uma vez, 15 s) | Sem resposta do daemon. Os aceites com banco das etapas 5, 6 e 7 continuam pendentes |
+
+### Conferência no navegador
+
+O painel de navegador do aplicativo não registra service worker: `navigator.serviceWorker.register` falha com "An unknown error occurred when fetching the script" para qualquer script, inclusive um `sw.js` de uma linha servido por outro servidor, e o pedido do script nem chega ao servidor. A extensão do Chrome não estava conectada. A conferência foi feita no Chrome instalado, em modo headless, comandado por um script em Node puro com o DevTools Protocol (cliques por JavaScript nos botões e links, capturas de tela), fora do repositório.
+
+`npm run dev:demo`, em `http://localhost:5173/`, sem API e sem banco:
+
+| Passo | Visto |
+|---|---|
+| Login | Cinco botões: "Entrar como" Camila Duarte, Rodrigo Pires, Letícia Pires, Marcos Leal e Admin Norte |
+| Camila | Consolidado R$ 36.250,00, comprometido R$ 1.701,50, livre R$ 1.248,50, 3 alertas não lidos |
+| Rodrigo e Letícia | R$ 10.870,00, R$ 1.635,20, R$ 4.234,80, 4 alertas |
+| Marcos | R$ 1.430,30, R$ 2.000,10, -R$ 569,80 em vermelho de texto, 1 alerta |
+| Admin | Vai para a tela de administração |
+| Camila conecta a Carteira Trocado pela tela | Consolidado R$ 36.495,80 e livre R$ 1.494,30 (mais R$ 245,80 da carga padrão), comprometido igual; a conexão aparece na lista |
+| 360 px | `scrollWidth` 360, botão de reinício no canto sem cobrir o fim da página |
+| Recarregar | Volta a R$ 36.250,00 e a sessão continua em `#/` |
+| Conectar de novo e "Reiniciar demonstração" | Volta a R$ 36.250,00 com o aviso "Demonstração reiniciada com a carga inicial." |
+| Link do convite | `http://localhost:5173/#/convite/<token>` |
+| Exportar CSV | Sem erro na tela |
+| Token inválido | O 401 apaga o token e leva a `#/login` |
+| Console | Só o 401 provocado pelo passo do token inválido (e as mensagens informativas do React em desenvolvimento) |
+| Rede | Nenhuma requisição para fora de `http://localhost:5173` |
+
+Build servido em subcaminho: `apps/web/dist` copiado para `site/norte-mvp/` no diretório de rascunho e `site/` servido por um servidor estático em `node:http`, na porta 4173. Em `http://localhost:4173/norte-mvp/` os mesmos passos deram os mesmos valores de cada persona, o mesmo antes e depois da Camila (R$ 36.250,00 e R$ 1.248,50 para R$ 36.495,80 e R$ 1.494,30), 360 px sem rolagem horizontal, recarga com a carga inicial e a sessão válida, o botão de reinício, o link do convite em `http://localhost:4173/norte-mvp/#/convite/<token>` e o retorno ao login no 401. O servidor registrou 43 pedidos, todos de arquivos sob `/norte-mvp/`, nenhum para `/api/v1`: tudo o que foi para a API ficou no service worker. Console só com o 401 provocado. Os processos iniciados (Vite, servidor estático e Chrome headless) foram encerrados.
+
+### Decisões
+
+**Registro do worker em subcaminho.** `worker.start({ serviceWorker: { url: BASE_URL + 'mockServiceWorker.js', options: { scope: BASE_URL } } })`. Com `base: './'`, o script e o escopo são relativos ao `index.html`, então o site funciona em `/` e em qualquer subcaminho. `main.tsx` só monta a aplicação depois de `start` resolver. O endereço da API no modo demonstração é `./api/v1` (`.env.demo`), relativo ao `index.html`; os handlers casam `*/api/v1/...` com qualquer origem.
+
+**Pedido sem handler.** O último handler responde 404 `NAO_ENCONTRADO` para qualquer `/api/v1/*`, como a API faz com rota inexistente, e `onUnhandledFrame: 'bypass'` deixa passar só os arquivos do site.
+
+**Build completo.** O MSW, os handlers e a carga continuam atrás do import dinâmico da comparação literal em `main.tsx`. `publicDir` só vale no modo `demo`, porque `public/` guarda só o worker.
+
+**Botão "Reiniciar demonstração".** Fica no lugar da inicialização do MSW: `iniciarModoDemonstracao` devolve o componente, e `main.tsx` o passa a `App` em `extras`, renderizado dentro do `QueryClientProvider`. `App` não sabe o modo, só renderiza o que recebe. Assim as diferenças continuam nos três lugares da ADR-05 e o layout não ganha uma quarta checagem. O botão restaura a carga e chama `resetQueries`, que limpa o cache e refaz as consultas abertas. A sessão continua, porque os ids da carga são fixos.
+
+**Token e guard.** O token `demo.<usuarioId>` não traz o espaço. O handler confere o usuário, o status e se ele é membro de algum espaço, e usa o espaço e o papel atuais. Por isso o membro removido continua com sessão válida no seu espaço novo, enquanto na API o token antigo responde 401 (ver definições que faltaram).
+
+**Estratégia da comparação entre handlers e API.** Sem banco e sem importar um app no outro (ADR-02):
+
+1. `@norte/fixtures/contrato` (`packages/fixtures/src/contrato/`) tem 11 cenários e 243 passos HTTP em `cenarios.json`, o executor (`executar.ts`) e as respostas esperadas em `respostas.json`.
+2. Na API (`apps/api/src/testes/contrato.spec.ts`), a aplicação Nest de verdade (AppModule, guards, `ValidationPipe`, filtro de erro, services, JWT) roda sobre HTTP com o banco em memória, carregado com `montarEstadoDeDemonstracao`. O relógio fica em 2026-12-15T15:00:00Z e avança um segundo por passo. Os ids vêm de contadores, e o `randomUUID` do `ConexaoService` segue o mesmo contador dos handlers.
+3. No web (`apps/web/src/mocks/contrato.test.ts`), os mesmos handlers do navegador rodam no `setupServer` de `msw/node`, com o mesmo relógio e os mesmos contadores.
+4. Os dois lados normalizam do mesmo jeito: tokens de acesso e de convite viram `<token>`, ids gerados viram `<id:n>` pela ordem em que aparecem, e o tipo da resposta vira `json`, `csv` ou `vazio`. Cada lado compara a lista inteira (passo, status, tipo e corpo) com `respostas.json`. Se os dois batem com o mesmo arquivo, devolvem o mesmo contrato.
+5. `ATUALIZAR_CONTRATO=1` no teste da API grava o arquivo a partir da API, que é a referência. Uma mudança proposital num valor do arquivo faz o teste do web falhar.
+
+O que é comparado, rota por rota: as 40 rotas da tabela de `docs/arquitetura/arquitetura.md` e a rota inexistente. Isso inclui sucesso e erro de `GET /me`, `DELETE /me` (único membro, com outro membro e administrador), cadastro (201, e-mail repetido, senha curta), login (certo, senha errada, sem senha, bloqueado, conta excluída), as leituras das quatro personas (resumo, comprometido em 30 e 90 dias, envelopes do mês e de outro mês, alertas paginados, conexões, contas, extrato com busca, filtros e páginas, espaço e auditoria), conectar, sincronizar duas vezes, renovar (6 meses, prazo inválido, revogada), revogar (R5 com os alertas de fatura e o alerta novo da fatura do Timbira), conexão repetida, instituição inexistente, escopos vazios, R2 no Marcos e na renovação de uma `EXPIRADA`, R4, R6 com a passagem do tempo, R1 (404 de conexão, alerta e conta de outro espaço), reclassificação com o recálculo, envelopes (criar, repetido, categoria inexistente, entrada inválida, alterar limite com os alertas novos, excluir com os alertas, 404 depois), espaço e convite (R3 inteira: Free, segundo titular, dois membros, pendente, aceite sem conta, aceite com conta e espaço único, e-mail diferente, já aceito, token inexistente), remoção do segundo titular, exportação JSON e CSV com a auditoria, formato inválido ou ausente, e toda a administração (instituições, categorias com nome repetido, regras, usuários, plano e bloqueio, métricas). As mensagens de erro e os `detalhes` também são comparados.
+
+O que não é comparado: o conteúdo dos tokens (JWT e `demo.<id>`) e do token de convite; os valores dos ids gerados, só a posição de cada um; o `content-type` exato, só a família; a validação completa dos DTOs fora dos casos dos cenários (os handlers validam só os campos obrigatórios e as regras); o token antigo do membro removido; o comportamento em outros dias do ano, que os testes de `packages/fixtures` já cobrem com as funções do domínio. O banco em memória da API não reproduz rollback de transação nem chaves estrangeiras; os services não dependem disso nos cenários.
+
+**Testes de regra dos handlers** (`apps/web/src/mocks/handlers.test.ts`, 25 testes): valores das quatro personas com hoje fixo (Camila 3625000, 170150, 124850, envelope 73600 e 92, 3 alertas; Rodrigo e Letícia 1087000, 163520, 423480, 131460 e 109, 4 alertas; Marcos 143030, 200010, -56980, 1 alerta), quebras e itens do comprometido da Camila, R2 no Marcos, R4, R5, sincronização idempotente no mesmo dia e dez dias depois, R6 com renovação, o fluxo da etapa 7 (a Carteira Trocado soma o saldo da carga padrão ao consolidado e ao livre), reclassificação que cria o alerta de 100%, `lido` preservado no recálculo, convite e aceite com login depois, R3 no Free e no segundo titular, remoção do segundo titular, R15 com outro membro e com único membro, isolamento (404), administrador 403 em rota financeira e usuário comum 403 em `/admin`, 401 sem token, com token inválido e bloqueado, rota inexistente, reinício da demonstração e exportação.
+
+### Dificuldades com o MSW 3
+
+- `onUnhandledRequest` virou `onUnhandledFrame` no MSW 3, com o callback recebendo `{ frame, defaults }`. A documentação de `worker.start()` e os tipos de `msw/browser` confirmam.
+- O padrão de `serviceWorker.url` é `/mockServiceWorker.js`, absoluto. Num subcaminho ele aponta para a raiz do domínio, por isso o caminho e o escopo usam o `BASE_URL`.
+- O MSW 3 traz um plugin de Vite (`msw/vite`) que serve e emite o worker. Ele não foi usado: a especificação pede o `mockServiceWorker.js` versionado em `public/`.
+- Os testes com `setupServer` rodam no ambiente `node` do Vitest (`// @vitest-environment node`); o preparo comum dos testes passou a tolerar a falta de `sessionStorage`.
+- O painel de navegador do aplicativo não registra service worker, como descrito na conferência.
+- O Vite 8 avisou que `advancedChunks` está obsoleto; a configuração usa `codeSplitting`.
+
+### Definições que faltaram
+
+1. Token do modo demonstração sem espaço. `demo.<usuarioId>` não carrega o espaço, então o guard dos handlers não consegue reproduzir o 401 do token antigo do membro removido. No modo demonstração o membro removido continua com sessão, já no espaço novo.
+2. Convites em memória. O link do convite vale só na aba que o criou: recarregar a página ou abrir o link em outra aba começa da carga inicial, em que o convite não existe, e o aceite responde 404.
+3. Usuários cadastrados em memória somem ao recarregar. A sessão deles termina com 401 e a tela volta ao login.
+4. A senha de quem se cadastra no modo demonstração fica em texto na memória da aba, porque o handler não tem Argon2. Ela não sai da aba.
+
+### Pendências
+
+- Aceites com banco das etapas 5, 6 e 7, quando o Docker responder: os itens listados nas seções delas, inclusive o fluxo da Camila no modo completo.
+- O passo de humanização dos textos deste arquivo, pedido nas instruções locais, não rodou: a ferramenta não estava disponível nesta sessão.
+
 ## Pendências para as próximas etapas
 
 - Etapa 5: os aceites com banco listados na seção da segunda metade, quando o Docker responder.
 - Etapa 6: os aceites com banco listados na seção da etapa 6.
-- Etapa 7: trocar `PaginaEmConstrucao` pelo conteúdo de cada tela, inclusive o aceite de convite.
-- Etapa 8: registrar o MSW em `src/mocks/iniciar.ts` e responder `POST /auth/login` com `demo.<usuarioId>` para os botões "Entrar como".
+- Etapa 7: o fluxo "conectar a quarta instituição da Camila e ver o painel mudar" no modo completo e os aceites com banco das telas secundárias.
 - Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.
-- O modo demonstração (etapa 8) precisa gerar `public/mockServiceWorker.js` com o MSW 3.
+- Etapa 9: README, workflow do GitHub Actions e conferência a partir de um clone limpo.
 - Os avisos do Node sobre `--experimental-vm-modules` no Jest continuarão até a API deixar o Jest ou o Node tornar o recurso estável.
