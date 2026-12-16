@@ -1,3 +1,4 @@
+import type { DetalheErro } from './contratos/erros.js';
 import type { AlterarUsuarioAdminRequisicao } from './contratos/admin.js';
 import type { PapelSistema, Plano } from './contratos/enums.js';
 import type { ConexaoEntrada } from './entradas.js';
@@ -46,4 +47,18 @@ export function avaliarAlteracaoUsuarioAdmin(
     return recusar('CONFLITO', 'O administrador não tem espaço, então não tem plano.');
   }
   return null;
+}
+
+/** `PATCH /admin/usuarios/{id}` sem `status` nem `plano`: os dois campos recebem o detalhe. */
+export function validarAlteracaoUsuarioAdmin(
+  requisicao: AlterarUsuarioAdminRequisicao,
+): DetalheErro[] {
+  if (requisicao.status !== undefined || requisicao.plano !== undefined) {
+    return [];
+  }
+  const mensagem = 'Informe status ou plano.';
+  return [
+    { campo: 'status', mensagem },
+    { campo: 'plano', mensagem },
+  ];
 }

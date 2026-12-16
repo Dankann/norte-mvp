@@ -1,3 +1,4 @@
+import type { DetalheErro } from './contratos/erros.js';
 import type { PapelEspaco, PapelSistema, Plano, StatusConvite } from './contratos/enums.js';
 import { somarDiasAoInstante, verificarInstantePassado, type Instante } from './datas.js';
 import { MENSAGEM_LIMITE_CONVITE, recusar, type Recusa } from './erros.js';
@@ -137,4 +138,19 @@ export function decidirExclusaoConta(entrada: {
     return { modo: 'APAGAR_ESPACO' };
   }
   return { modo: 'SAIR_DO_ESPACO', promoverOutroMembro: entrada.papelEspaco === 'TITULAR' };
+}
+
+/**
+ * Aceite de quem ainda não tem conta: nome e senha são obrigatórios. O tamanho da senha fica com a
+ * validação de entrada.
+ */
+export function validarAceiteNovoUsuario(dados: { nome?: string; senha?: string }): DetalheErro[] {
+  const detalhes: DetalheErro[] = [];
+  if (!dados.nome?.trim()) {
+    detalhes.push({ campo: 'nome', mensagem: 'Informe o nome.' });
+  }
+  if (dados.senha === undefined) {
+    detalhes.push({ campo: 'senha', mensagem: 'Informe a senha.' });
+  }
+  return detalhes;
 }

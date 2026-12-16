@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   compararTextos,
+  ordenarAlertas,
+  ordenarAuditoria,
+  ordenarConvites,
+  ordenarMembros,
   ordenarConexoes,
   ordenarContas,
   ordenarEnvelopes,
@@ -71,5 +75,51 @@ describe('ordenacao das listas', () => {
     const itens = [{ ordem: 2 }, { ordem: 1 }];
     ordenarRegras(itens);
     expect(itens.map((item) => item.ordem)).toEqual([2, 1]);
+  });
+});
+
+describe('ordenacao das listas do espaco, dos alertas e da auditoria', () => {
+  it('alertas de um mesmo instante ficam pela chave, depois do mais recente', () => {
+    const itens = [
+      { chave: 'FATURA:1', criadoEm: '2026-12-15T10:00:00.000Z' },
+      { chave: 'ENVELOPE:1', criadoEm: '2026-12-15T10:00:00.000Z' },
+      { chave: 'VENCIMENTO:1', criadoEm: '2026-12-16T10:00:00.000Z' },
+    ];
+    expect(ordenarAlertas(itens).map((item) => item.chave)).toEqual([
+      'VENCIMENTO:1',
+      'ENVELOPE:1',
+      'FATURA:1',
+    ]);
+  });
+
+  it('auditoria de um mesmo instante fica pelo id, depois do mais recente', () => {
+    const itens = [
+      { id: 'b', criadoEm: '2026-12-15T10:00:00.000Z' },
+      { id: 'a', criadoEm: '2026-12-15T10:00:00.000Z' },
+      { id: 'c', criadoEm: '2026-12-16T10:00:00.000Z' },
+    ];
+    expect(ordenarAuditoria(itens).map((item) => item.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('membros com o titular primeiro e depois por nome', () => {
+    const itens = [
+      { nome: 'Ana', papel: 'SEGUNDO_TITULAR' as const },
+      { nome: 'Rodrigo Pires', papel: 'TITULAR' as const },
+      { nome: 'Érica', papel: 'SEGUNDO_TITULAR' as const },
+    ];
+    expect(ordenarMembros(itens).map((item) => item.nome)).toEqual([
+      'Rodrigo Pires',
+      'Ana',
+      'Érica',
+    ]);
+  });
+
+  it('convites pelo mais recente e depois pelo id', () => {
+    const itens = [
+      { id: 'b', expiraEm: '2026-12-22T10:00:00.000Z' },
+      { id: 'c', expiraEm: '2026-12-29T10:00:00.000Z' },
+      { id: 'a', expiraEm: '2026-12-22T10:00:00.000Z' },
+    ];
+    expect(ordenarConvites(itens).map((item) => item.id)).toEqual(['c', 'a', 'b']);
   });
 });

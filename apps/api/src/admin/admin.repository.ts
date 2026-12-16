@@ -182,16 +182,9 @@ export class AdminRepository {
     return this.prisma.usuario.count();
   }
 
-  /** Todas as conexões, de qualquer status, agrupadas pela instituição. */
-  async contarConexoesPorInstituicao(): Promise<{ instituicaoId: string; quantidade: number }[]> {
-    const grupos = await this.prisma.conexao.groupBy({
-      by: ['instituicaoId'],
-      _count: { _all: true },
-    });
-    return grupos.map((grupo) => ({
-      instituicaoId: grupo.instituicaoId,
-      quantidade: grupo._count._all,
-    }));
+  /** A instituição de cada conexão, de qualquer status. A contagem fica com o domínio. */
+  listarInstituicoesDasConexoes(): Promise<{ instituicaoId: string }[]> {
+    return this.prisma.conexao.findMany({ select: { instituicaoId: true } });
   }
 
   listarCategorizacaoDasTransacoes(): Promise<

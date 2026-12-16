@@ -10,6 +10,7 @@ import {
   normalizarEmail,
   obterPrimeiroNome,
   VALIDADE_CONVITE_DIAS,
+  validarAceiteNovoUsuario,
   verificarConviteExpirado,
 } from './espaco.js';
 
@@ -255,5 +256,19 @@ describe('R15: DELETE /me', () => {
         quantidadeMembros: 2,
       }),
     ).toEqual({ modo: 'SAIR_DO_ESPACO', promoverOutroMembro: false });
+  });
+});
+
+describe('validarAceiteNovoUsuario', () => {
+  it('exige nome e senha de quem aceita sem conta', () => {
+    expect(validarAceiteNovoUsuario({})).toEqual([
+      { campo: 'nome', mensagem: 'Informe o nome.' },
+      { campo: 'senha', mensagem: 'Informe a senha.' },
+    ]);
+    expect(validarAceiteNovoUsuario({ nome: '   ', senha: 'segredo-longo' })).toHaveLength(1);
+  });
+
+  it('aceita nome e senha preenchidos', () => {
+    expect(validarAceiteNovoUsuario({ nome: 'Beatriz', senha: 'segredo-longo' })).toEqual([]);
   });
 });

@@ -7,9 +7,9 @@ import {
   calcularExpiracaoConvite,
   contarConexoesAtivas,
   normalizarEmail,
+  validarAceiteNovoUsuario,
   verificarConviteExpirado,
   type ConviteResposta,
-  type DetalheErro,
   type TokenResposta,
 } from '@norte/domain';
 import { AuthService } from '../auth/auth.service.js';
@@ -180,14 +180,7 @@ export class ConviteService {
     convite: ConviteDoToken,
     dados: DadosNovoUsuario,
   ): Promise<string> {
-    const detalhes: DetalheErro[] = [];
-    if (!dados.nome?.trim()) {
-      detalhes.push({ campo: 'nome', mensagem: 'Informe o nome.' });
-    }
-    if (dados.senha === undefined) {
-      detalhes.push({ campo: 'senha', mensagem: 'Informe a senha.' });
-    }
-    lancarSeInvalido(detalhes);
+    lancarSeInvalido(validarAceiteNovoUsuario(dados));
     const senhaHash = await this.senhas.gerarHash(dados.senha as string);
     return this.banco.executar(async (cliente) => {
       const usuarioId = await this.usuarios.criar(

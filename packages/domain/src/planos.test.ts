@@ -9,6 +9,7 @@ import {
   permitirConvite,
   permitirNovaConexaoAtiva,
   recusarLimiteConexoes,
+  validarAlteracaoUsuarioAdmin,
 } from './planos.js';
 
 describe('R2: limite de conexoes do plano Free', () => {
@@ -72,5 +73,19 @@ describe('PATCH /admin/usuarios/{id}', () => {
   it('bloquear um usuario ou mudar o plano dele e aceito', () => {
     expect(avaliarAlteracaoUsuarioAdmin('USUARIO', { status: 'BLOQUEADO' })).toBeNull();
     expect(avaliarAlteracaoUsuarioAdmin('USUARIO', { plano: 'FREE' })).toBeNull();
+  });
+});
+
+describe('validarAlteracaoUsuarioAdmin', () => {
+  it('sem status nem plano, aponta os dois campos', () => {
+    expect(validarAlteracaoUsuarioAdmin({}).map((detalhe) => detalhe.campo)).toEqual([
+      'status',
+      'plano',
+    ]);
+  });
+
+  it('com um dos dois campos, passa', () => {
+    expect(validarAlteracaoUsuarioAdmin({ plano: 'FREE' })).toEqual([]);
+    expect(validarAlteracaoUsuarioAdmin({ status: 'BLOQUEADO' })).toEqual([]);
   });
 });

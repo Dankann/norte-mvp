@@ -15,3 +15,4 @@ export * from './acesso.js';
 export * from './consultas.js';
 export * from './ordenacao.js';
 export * from './exportacao.js';
+export * from './metricas.js';

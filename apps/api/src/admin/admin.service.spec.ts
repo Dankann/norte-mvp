@@ -93,9 +93,9 @@ class AdminEmMemoria {
       }
     },
     contarUsuarios: async () => this.usuarios.length,
-    contarConexoesPorInstituicao: async () => [
-      { instituicaoId: 'solario', quantidade: 3 },
-      { instituicaoId: 'trocado', quantidade: 2 },
+    listarInstituicoesDasConexoes: async () => [
+      ...Array.from({ length: 3 }, () => ({ instituicaoId: 'solario' })),
+      ...Array.from({ length: 2 }, () => ({ instituicaoId: 'trocado' })),
     ],
     // De 200 transações: 150 por regra, 20 reclassificadas à mão, 30 em Outros (R13).
     listarCategorizacaoDasTransacoes: async () => [

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ConviteResposta } from '@norte/domain';
+import { ordenarConvites, type ConviteResposta } from '@norte/domain';
 import { lerDataHora } from '../prisma/conversoes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClienteBanco } from '../prisma/transacao-banco.js';
@@ -31,9 +31,10 @@ export class ConviteRepository {
     const convites = await this.prisma.convite.findMany({
       where: { espacoId },
       select: SELECAO_CONVITE,
-      orderBy: [{ expiraEm: 'desc' }, { id: 'asc' }],
     });
-    return convites.map((convite) => ({ ...convite, expiraEm: lerDataHora(convite.expiraEm) }));
+    return ordenarConvites(
+      convites.map((convite) => ({ ...convite, expiraEm: lerDataHora(convite.expiraEm) })),
+    );
   }
 
   /**

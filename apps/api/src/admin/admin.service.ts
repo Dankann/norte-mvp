@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
   avaliarAlteracaoUsuarioAdmin,
-  calcularTaxaCategorizacaoAutomatica,
+  NOME_CATEGORIA_OUTROS,
+  montarMetricas,
   normalizarPaginacao,
   ordenarPorNome,
   ordenarRegras,
   paginar,
+  validarAlteracaoUsuarioAdmin,
   validarPaginacao,
   type AlterarInstituicaoRequisicao,
   type AlterarUsuarioAdminRequisicao,
@@ -26,7 +28,6 @@ import {
 } from '../comum/dominio.exception.js';
 import { AdminRepository } from './admin.repository.js';
 
-const NOME_CATEGORIA_OUTROS = 'Outros';
 const MENSAGEM_CATEGORIA_REPETIDA = 'Já existe uma categoria com este nome.';
 
 @Injectable()
@@ -106,14 +107,8 @@ export class AdminService {
     alteracao: AlterarUsuarioAdminRequisicao,
   ): Promise<UsuarioAdminResposta> {
     const usuario = this.exigir(await this.admin.buscarUsuario(usuarioId));
-    const recusa = avaliarAlteracaoUsuarioAdmin(usuario.papelSistema, alteracao);
-    if (recusa?.codigo === 'ENTRADA_INVALIDA') {
-      lancarSeInvalido([
-        { campo: 'status', mensagem: recusa.mensagem },
-        { campo: 'plano', mensagem: recusa.mensagem },
-      ]);
-    }
-    lancarSeRecusado(recusa);
+    lancarSeInvalido(validarAlteracaoUsuarioAdmin(alteracao));
+    lancarSeRecusado(avaliarAlteracaoUsuarioAdmin(usuario.papelSistema, alteracao));
     if (alteracao.plano !== undefined && usuario.espacoId === null) {
       throw new DominioException('CONFLITO', 'O usuário não tem espaço.');
     }
@@ -132,23 +127,17 @@ export class AdminService {
     const [usuarios, instituicoes, conexoes, transacoes, outros] = await Promise.all([
       this.admin.contarUsuarios(),
       this.listarInstituicoes(),
-      this.admin.contarConexoesPorInstituicao(),
+      this.admin.listarInstituicoesDasConexoes(),
       this.admin.listarCategorizacaoDasTransacoes(),
       this.admin.buscarCategoriaPorNome(NOME_CATEGORIA_OUTROS),
     ]);
-    const quantidades = new Map(conexoes.map((grupo) => [grupo.instituicaoId, grupo.quantidade]));
-    return {
-      usuarios,
-      conexoesPorInstituicao: instituicoes.map((instituicao) => ({
-        instituicaoId: instituicao.id,
-        nome: instituicao.nome,
-        quantidade: quantidades.get(instituicao.id) ?? 0,
-      })),
-      taxaCategorizacaoAutomatica: calcularTaxaCategorizacaoAutomatica(
-        transacoes,
-        outros?.id ?? '',
-      ),
-    };
+    return montarMetricas({
+      quantidadeUsuarios: usuarios,
+      instituicoes,
+      conexoes,
+      transacoes,
+      categoriaOutrosId: outros?.id ?? '',
+    });
   }
 
   private exigir<T>(valor: T | null | undefined): T {

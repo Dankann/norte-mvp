@@ -517,3 +517,27 @@ describe('montarTransacoesDaSincronizacao', () => {
     }
   });
 });
+
+describe('extrairEstadoFinanceiro com o catálogo do estado', () => {
+  it('usa os nomes de instituição e categoria do estado quando ele traz um catálogo', () => {
+    const estado = obterEstadoDoDia('2026-12-15');
+    const instituicoes = estado.instituicoes.map((instituicao) => ({
+      ...instituicao,
+      nome: `${instituicao.nome} (renomeada)`,
+    }));
+    const categorias = estado.categorias.map((categoria) => ({
+      ...categoria,
+      nome: `${categoria.nome} (renomeada)`,
+    }));
+    const financeiro = extrairEstadoFinanceiro(
+      { ...estado, instituicoes, categorias },
+      ESPACO_IDS.camila,
+    );
+    expect(financeiro.contas.every((conta) => conta.instituicao.endsWith('(renomeada)'))).toBe(
+      true,
+    );
+    expect(financeiro.envelopes.map((envelope) => envelope.categoria)).toEqual([
+      'Alimentação (renomeada)',
+    ]);
+  });
+});

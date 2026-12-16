@@ -23,8 +23,6 @@ import {
   INSTITUICAO_IDS,
   INSTITUICOES,
   REGRAS_CATEGORIZACAO,
-  obterCategoria,
-  obterInstituicao,
   type CategoriaCatalogo,
   type InstituicaoCatalogo,
 } from './catalogo.js';
@@ -364,15 +362,22 @@ export function montarEstadoDeDemonstracao(entrada: {
 
 /**
  * Junta as linhas de um espaço nas entradas que as funções do domínio recebem: contas com a
- * instituição, faturas com o apelido do cartão, envelopes com o nome da categoria.
+ * instituição, faturas com o apelido do cartão, envelopes com o nome da categoria. Os nomes vêm
+ * do catálogo do próprio estado quando ele traz um, como o do modo demonstração, que o
+ * administrador pode alterar; sem ele, do catálogo da carga.
  */
 export function extrairEstadoFinanceiro(
   estado: Pick<
     EstadoDemonstracao,
     'conexoes' | 'contas' | 'faturas' | 'transacoes' | 'recorrencias' | 'envelopes'
-  >,
+  > &
+    Partial<Pick<EstadoDemonstracao, 'instituicoes' | 'categorias'>>,
   espacoId: string,
 ): EstadoAlertas {
+  const nomeDaInstituicao = (id: string): string =>
+    (estado.instituicoes ?? INSTITUICOES).find((instituicao) => instituicao.id === id)?.nome ?? '';
+  const nomeDaCategoria = (id: string): string =>
+    (estado.categorias ?? CATEGORIAS).find((categoria) => categoria.id === id)?.nome ?? '';
   const conexoes = new Map(
     estado.conexoes
       .filter((conexao) => conexao.espacoId === espacoId)
@@ -391,7 +396,7 @@ export function extrairEstadoFinanceiro(
         saldoCentavos: conta.saldoCentavos,
         limiteCentavos: conta.limiteCentavos,
         instituicaoId,
-        instituicao: obterInstituicao(instituicaoId)?.nome ?? '',
+        instituicao: nomeDaInstituicao(instituicaoId),
       };
     }),
     faturas: estado.faturas
@@ -432,7 +437,7 @@ export function extrairEstadoFinanceiro(
       .map((envelope) => ({
         id: envelope.id,
         categoriaId: envelope.categoriaId,
-        categoria: obterCategoria(envelope.categoriaId)?.nome ?? '',
+        categoria: nomeDaCategoria(envelope.categoriaId),
         mes: envelope.mes,
         limiteCentavos: envelope.limiteCentavos,
       })),

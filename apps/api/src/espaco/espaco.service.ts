@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import {
   avaliarRemocaoMembro,
-  compararTextos,
   montarNomeEspaco,
+  ordenarMembros,
   verificarConviteExpirado,
   type ConviteResposta,
   type EspacoResposta,
-  type MembroResposta,
 } from '@norte/domain';
 import { AlertaRepository } from '../alertas/alerta.repository.js';
 import { AlertaService } from '../alertas/alerta.service.js';
@@ -19,15 +18,6 @@ import { AuditoriaRepository } from '../privacidade/auditoria.repository.js';
 import { TransacaoBanco, type ClienteBanco } from '../prisma/transacao-banco.js';
 import { ConviteRepository } from './convite.repository.js';
 import { EspacoRepository } from './espaco.repository.js';
-
-/** Titular primeiro, depois por nome. */
-function ordenarMembros(membros: readonly MembroResposta[]): MembroResposta[] {
-  return [...membros].sort(
-    (a, b) =>
-      Number(b.papel === 'TITULAR') - Number(a.papel === 'TITULAR') ||
-      compararTextos(a.nome, b.nome),
-  );
-}
 
 @Injectable()
 export class EspacoService {

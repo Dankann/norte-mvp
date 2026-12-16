@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   gerarCsvTransacoes,
   normalizarPaginacao,
-  ordenarPorCriadoEmDesc,
+  ordenarAuditoria,
   ordenarTransacoes,
   paginar,
   validarPaginacao,
@@ -40,7 +40,7 @@ export class PrivacidadeService {
   ): Promise<Paginado<RegistroAuditoriaResposta>> {
     lancarSeInvalido(validarPaginacao(consulta));
     const registros = await this.auditoria.listar(espacoId);
-    return paginar(ordenarPorCriadoEmDesc(registros), normalizarPaginacao(consulta));
+    return paginar(ordenarAuditoria(registros), normalizarPaginacao(consulta));
   }
 
   /**

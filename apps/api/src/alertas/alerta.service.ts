@@ -3,7 +3,7 @@ import {
   calcularAlertas,
   normalizarPaginacao,
   obterHoje,
-  ordenarPorCriadoEmDesc,
+  ordenarAlertas,
   paginar,
   validarPaginacao,
   type AlertaCalculado,
@@ -56,7 +56,7 @@ export class AlertaService {
   async listar(espacoId: string, consulta: ConsultaAlertas): Promise<Paginado<AlertaResposta>> {
     lancarSeInvalido(validarPaginacao(consulta));
     const alertas = await this.alertas.listar(espacoId);
-    return paginar(ordenarPorCriadoEmDesc(alertas), normalizarPaginacao(consulta));
+    return paginar(ordenarAlertas(alertas), normalizarPaginacao(consulta));
   }
 
   /** `PATCH /alertas/{id}`: a única forma de mudar `lido`. */
