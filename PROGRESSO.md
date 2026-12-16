@@ -7,7 +7,7 @@
 | 1. Esqueleto do monorepo | Concluída, aguardando revisão e commit |
 | 2. `packages/domain` | Concluída, aguardando revisão e commit |
 | 3. `packages/fixtures` | Concluída, aguardando revisão e commit |
-| 4. Base da API | Não iniciada |
+| 4. Base da API | Concluída, aguardando revisão e commit. `npm run db:reset` fica para o usuário rodar no terminal |
 | 5. Recursos da API | Não iniciada |
 | 6. Base do frontend | Não iniciada |
 | 7. Telas | Não iniciada |
@@ -280,8 +280,117 @@ Nenhuma trava as próximas etapas. Onde foi preciso escolher, a escolha está na
 - O TypeScript infere os JSON importados com `string` no lugar dos enums. Cada arquivo é convertido uma vez para `ArquivoInstituicao` em `resolver-datas.ts`, e o teste de formato confere os enums, os campos e as referências em tempo de execução.
 - Contei mal as recorrências de cenário na primeira versão do teste (10 em vez de 8). O teste foi corrigido; a carga estava certa.
 
+## Etapa 4: base da API
+
+### O que foi entregue
+
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| `prisma/schema.prisma` | As 15 tabelas e os 11 enums do DBML, com os acréscimos de `architecture.md`: `alerta.chave` (única com `espaco_id`), `regra_categorizacao.ordem`, `transacao.compra_id`, `transacao.id_externo` (único com `conta_id`), `registro_auditoria.espaco_id` e `usuario_id` opcionais. Models em PascalCase e campos em camelCase com `@@map` e `@map`, dinheiro em `Decimal @db.Decimal(14, 2)`, `@db.Date` nas colunas `date`, sem `onDelete: Cascade` |
+| `prisma/migrations/20261216000000_inicial` | Primeira migração, gerada com `prisma migrate diff --from-empty` |
+| `prisma.config.ts` | Schema, pasta de migrações, comando do seed e a URL do banco. Lê o `.env` com `process.loadEnvFile` |
+| `prisma/seed.ts` | Monta as classes do seed e chama `CargaInicialService.popular` |
+| `src/main.ts` | Lê o ambiente, aplica `configurarAplicacao` e sobe na porta `PORT` |
+| `src/comum/` | `ambiente.ts`, `DominioException` e `lancarSeRecusado`, `ExcecaoFilter` (`traduzirExcecao`), `criarValidationPipe`, `JwtGuard`, `PapelGuard`, os decorators `@Publica`, `@RotaFinanceira`, `@RotaAdmin`, `@SoTitular`, `@UsuarioAtual` e `@MembroAtual`, os tipos `UsuarioContexto` e `MembroContexto`, `configurarAplicacao` (prefixo `/api/v1`, CORS, pipe, filtro e Swagger) |
+| `src/prisma/` | `PrismaService` com `@prisma/adapter-pg`, `PrismaModule` global e `conversoes.ts` (decimal e centavos, `date` e `AAAA-MM-DD`, `timestamp` e ISO) |
+| `src/auth/` | `POST /auth/cadastro`, `POST /auth/login`, `GET /me`, `AuthService`, `SenhaService` (Argon2id), `UsuarioRepository` e os DTOs |
+| `src/conexoes/`, `src/contas/`, `src/transacoes/`, `src/comprometido/`, `src/envelopes/` | Repositories de leitura: conexões (listar e buscar por id), contas (listar, buscar por id e entradas do domínio), faturas, transações, recorrências e envelopes no formato das entradas do domínio. `ConexaoService.obter` mostra o 404 de outro espaço. Nenhuma rota da etapa 5 |
+| `src/alertas/` | `AlertaService.recalcular` e `AlertaRepository.gravarPorChave` |
+| `src/fonte-dados/` | `FonteDadosService.montarEstadoInicial`, o único ponto que importa `@norte/fixtures` |
+| `src/carga-inicial/` | `CargaInicialService` e `CargaInicialRepository`, usados só pelo seed |
+| `apps/api/.env` | Criado a partir do `.env.example`, com um `JWT_SECRET` aleatório. Fora do git |
+
+Testes Jest (11 arquivos, 64 testes), com os repositories trocados por dublês:
+
+| Arquivo | O que confere |
+|---|---|
+| `comum/jwt.guard.spec.ts` | Rota pública passa sem token; 401 sem token, com token de outro segredo, com texto que não é JWT, com token vencido, com payload fora do formato, com usuário inexistente, bloqueado ou fora do espaço do token; o papel no espaço vem do banco e não do token; o administrador passa conferindo só o status, com espaço nulo; administrador bloqueado recebe 401 |
+| `comum/papel.guard.spec.ts` | Administrador em rota financeira e em rota só do titular recebe 403; usuário comum em `/admin` recebe 403; segundo titular em rota só do titular recebe 403; os casos permitidos passam |
+| `comum/excecao.filter.spec.ts` | Por HTTP, com um controller de teste: o status e o corpo de cada um dos sete códigos, `detalhes` vazio fora de `ENTRADA_INVALIDA`, DTO inválido e campo desconhecido com `detalhes`, JSON malformado, rota inexistente com 404, erro inesperado com 500 genérico e sem o texto interno, CORS para a origem do web |
+| `comum/validacao.pipe.spec.ts` | Mensagens repetidas de um campo viram um detalhe; campo desconhecido e caminho de campo aninhado |
+| `conexoes/conexao.service.spec.ts` | Isolamento R1: conexão de outro espaço e conexão inexistente respondem 404 `NAO_ENCONTRADO` |
+| `prisma/isolamento.spec.ts` | Com um Prisma espião: cada método de leitura financeira põe o `espacoId` no `where`, direto ou pela conexão |
+| `auth/auth.service.spec.ts` | "Camila Duarte" cria "Espaço de Camila" com e-mail normalizado e token de titular; validade de 8 horas; e-mail duplicado e corrida de cadastro com 409; login com espaço e papel; login do administrador com nulos; bloqueado, senha errada e e-mail desconhecido com 401 e a mesma mensagem |
+| `alertas/alerta.service.spec.ts` | Grava as chaves que o domínio calcula; recalcular de novo não duplica, não muda `lido` e não apaga; subir o consumo cria só a faixa nova |
+| `alertas/alerta.repository.spec.ts` | O upsert usa `(espaco_id, chave)`, atualiza só `mensagem` e não passa `lido` |
+| `prisma/conversoes.spec.ts` | Decimal para centavos e volta, `date` sem deslocar o dia |
+| `app.module.spec.ts` | O grafo de dependências da API monta sem abrir conexão com o banco |
+
+### Comandos de verificação e resultado
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Passou, 0 erros e 0 avisos |
+| `npm run typecheck` | Passou nos quatro workspaces |
+| `npm test` | Passou: domain 264, fixtures 83, api 64 (Jest), web 1 |
+| `npm run build` | Passou |
+| `npx prettier --check .` | Sem diferença |
+| Cópia limpa (sem `node_modules`, `dist`, client gerado e `.env`) com `npm ci`, `typecheck`, `test` e `build` | `npm ci` gerou o client pelo `postinstall`; os três comandos passaram |
+| `npm run db:up` | Passou. Contêiner `norte-mvp-db-1` com a 5433 do host ligada à 5432 do contêiner |
+| `npm run db:migrate` | Passou. Aplicou `20261216000000_inicial` em `localhost:5433`, sem pergunta |
+| `npm run db:seed` | Passou. Camila: 3 conexões, 6 contas, 2 faturas, 71 transações, 4 recorrências, 1 envelope, 3 alertas. Rodrigo e Letícia: 3, 5, 2, 64, 2, 1, 4. Marcos: 2, 3, 1, 35, 2, 0, 1. No total, 5 usuários (hash `$argon2id$`), 4 vínculos de membro, 4 instituições, 12 categorias e 41 regras |
+| Alertas no banco depois do seed | Camila: `ENVELOPE` 70, `ENVELOPE` 90 e `FATURA` do Cartão Solário (R$ 1.840,00). Rodrigo e Letícia: `ENVELOPE` 70, 90 e 100 de Mercado e `VENCIMENTO` do Cartão Timbira ("vence em 2 dias"). Marcos: `FATURA` do Cartão Solário (R$ 1.489,90). Todos não lidos |
+| API na porta 3100 (`npm run build` e `node --env-file-if-exists=.env dist/main.js`) | Login dos cinco usuários: 200 com token. `GET /me` com cada token: 200; Camila, Rodrigo e Marcos como `TITULAR`, Letícia como `SEGUNDO_TITULAR` no Espaço de Rodrigo, admin com `espaco` nulo. Sem token: 401 `NAO_AUTENTICADO` com o corpo padrão. Login com e-mail inválido e senha vazia: 400 `ENTRADA_INVALIDA` com `detalhes` de `email` e `senha`. Senha errada: 401. Cadastro: 201, com espaço Free "Espaço de Beatriz" e o e-mail gravado em minúsculas; o mesmo e-mail de novo: 409 `CONFLITO`. `/api/docs`: 200 |
+| `AlertaService.recalcular` duas vezes em cada espaço, no banco, depois de marcar como lido o alerta `FATURA` da Camila | Continuaram 3, 4 e 1 alertas, e o alerta lido continuou lido. O script temporário não ficou no repositório |
+| `npm run db:seed` de novo | Passou, com as mesmas contagens por espaço: 5 usuários, 3 espaços, 8 conexões, 14 contas, 5 faturas, 170 transações, 8 recorrências, 2 envelopes, 8 alertas. O usuário do teste de cadastro saiu. O login da Camila continuou respondendo 200 |
+| `npm run db:reset` | Não rodado. O Prisma recusa `migrate reset` quando detecta um agente de IA sem o consentimento explícito do usuário, e esse consentimento não foi contornado. O comando fica para o usuário rodar no terminal. O script foi conferido: na raiz, `build:packages` e depois `db:reset` da API, que roda `prisma migrate reset --force && prisma db seed` |
+| Antes da mudança de portas: API na 3100 sem banco | Login válido sem banco respondeu 500 `ERRO_INTERNO` genérico, sem detalhe interno |
+
+### Decisões
+
+**Client do Prisma em clone limpo.** O generator `prisma-client` grava o client em `apps/api/src/generated/prisma`, que está no `.gitignore` e fora do lint. O `postinstall` do workspace da API roda `prisma generate`, e o `npm ci` da raiz executa esse script. O `generate` não precisa de banco: o `prisma.config.ts` usa `process.env.DATABASE_URL ?? ''` em vez do `env()` do Prisma, que falharia sem a variável no CI. Opções do generator: `moduleFormat = "esm"` e `importFileExtension = "js"`, para o client compilar com `nodenext`.
+
+**`.env` sem `dotenv`.** O Prisma 7 não lê o `.env`. O `prisma.config.ts` e o seed usam `process.loadEnvFile('.env')` quando o arquivo existe, e os scripts `start` e `dev` usam `node --env-file-if-exists=.env`. Nenhum pacote foi instalado nesta etapa.
+
+**Scripts.** `db:migrate` roda `prisma migrate deploy`, que aplica as migrações sem pergunta. Criar uma migração nova continua sendo `npx prisma migrate dev --name <nome>` dentro de `apps/api`. `db:seed` roda `prisma db seed`, que executa o comando do `prisma.config.ts` (`tsx prisma/seed.ts`). `db:reset` roda `prisma migrate reset --force` e depois `prisma db seed`, porque o Prisma 7 não roda o seed no reset e não tem mais `--skip-seed`. Na raiz, `db:seed` e `db:reset` rodam `build:packages` antes, porque o seed importa o `dist` de `@norte/domain` e `@norte/fixtures`.
+
+**Estratégia do seed.** Limpar e recriar. `CargaInicialRepository.substituirTudo` apaga todas as tabelas, das dependentes para as principais, e grava a carga de `montarEstadoDeDemonstracao` numa única transação. Conexões, contas, faturas, transações e recorrências recebem ids novos a cada execução, então upsert não serviria. Rodar `db:seed` duas vezes deixa as mesmas contagens. Isso também apaga usuários criados pelo cadastro, o que combina com o `db:reset` antes de cada demonstração. Depois da gravação, o seed chama `AlertaService.recalcular` para cada espaço, com o dia do seed como hoje.
+
+**Seed sem injeção do Nest.** O `tsx` usa o esbuild, que não emite os metadados de decorators que a injeção do Nest lê. O `seed.ts` instancia as mesmas classes da API à mão (`PrismaService`, repositories, `AlertaService`, `SenhaService`, `FonteDadosService`, `CargaInicialService`). Assim o seed chama os mesmos services, sem compilar antes.
+
+**Dia de referência da conexão.** Não há coluna. O dia de `consentido_em` em São Paulo é a referência, como proposto na etapa 3. O seed grava `consentido_em` com o instante do seed, então a referência é o dia do seed. O schema documenta isso no campo.
+
+**Relações opcionais com `Restrict`.** O Prisma usa `SET NULL` por padrão em relação opcional. `transacao.categoria_id`, `transacao.fatura_id`, `registro_auditoria.usuario_id` e `registro_auditoria.espaco_id` ficaram com `onDelete: Restrict`, para que o banco não anule nada sozinho e a regra fique no service (ADR-13), como na R15. As chaves estrangeiras mantêm o `ON UPDATE CASCADE` padrão do Prisma, que não apaga nada e não se aplica, porque os ids não mudam.
+
+**Valores padrão.** `id` usa `@default(uuid())`, gerado pelo Prisma, e `criado_em` usa `@default(now())`. Não são colunas novas.
+
+**Guard e papéis.** O `JwtGuard` é global (`APP_GUARD` no `AuthModule`). Ele lê o `Bearer`, verifica a assinatura e o formato do payload, busca no banco o status, o papel de sistema e o vínculo do usuário, chama `avaliarSessao` com o papel de sistema do banco e grava `requisicao.usuario` com o papel no espaço lido do banco. Os decorators de acesso gravam o metadado e aplicam o `PapelGuard`, que roda depois do guard global e usa `avaliarAcessoFinanceiro` e `avaliarAcessoAdmin` do domínio. `@SoTitular()` no método prevalece sobre `@RotaFinanceira()` na classe.
+
+**Erros.** O filtro traduz `DominioException` pelo código. Exceções do Nest e do Express viram o código do status (400, 401, 403, 404 e 409), com a mensagem padrão do domínio, sem o texto original. Outro status 4xx vira `ENTRADA_INVALIDA`. 5xx e erros desconhecidos viram `ERRO_INTERNO`, e o erro original só vai para o log. JSON malformado responde 400 `ENTRADA_INVALIDA`.
+
+**Validação.** As mensagens dos DTOs são em português, escritas em cada decorator. Campo desconhecido vira "Campo não permitido.". Mensagens iguais do mesmo campo viram um detalhe só.
+
+**Cadastro e login.** O e-mail é gravado e buscado com `normalizarEmail`. Login de usuário bloqueado só é recusado depois de conferir a senha, com a mesma mensagem da credencial errada, para não revelar o status. Uma corrida entre dois cadastros com o mesmo e-mail cai no índice único, e o repository a devolve como 409.
+
+**Pastas além de `standards.md`.** `src/carga-inicial/`, só para o seed. `FaturaRepository` ficou em `contas/` e `RecorrenciaRepository` em `comprometido/`, que são os módulos que as usarão na etapa 5.
+
+### Para a etapa 5
+
+- Controller financeiro: `@RotaFinanceira()` na classe e `@MembroAtual() membro: MembroContexto` no método; o service recebe `membro.espacoId` como primeiro argumento.
+- Service: `lancarSeRecusado(avaliarX(...))` para as decisões do domínio e `throw new DominioException('NAO_ENCONTRADO')` quando o repository devolve nulo.
+- Repository: `espacoId` primeiro, no `where`; conta, transação e fatura filtradas por `conexao: { espacoId }`; dinheiro só com `lerCentavos` e `gravarCentavos`.
+- Depois de cada escrita que muda dado financeiro: `await alertaService.recalcular(espacoId)`.
+- Remoção de fatura ou envelope: apagar os alertas pela chave na mesma transação (ADR-11).
+
+### Dificuldades com as versões
+
+- **Prisma 7.** Não lê o `.env`, e o `env()` do config falha sem a variável, o que quebraria o `postinstall` no CI. `prisma migrate reset` não tem mais `--skip-seed` e não roda o seed. O generator novo (`prisma-client`) precisa de `output`, e sem `importFileExtension = "js"` os imports do client não compilam com `nodenext`. A CLI avisa que existe a 8.0.0-rc; o projeto fica na 7.10.1.
+- **Nest 12.** O guia de migração não trouxe mudança que afetasse guards, filtros ou o `ValidationPipe` (`exceptionFactory` continua igual). O Express é o 5.
+- **Jest em ESM.** Sem `jest` global em ESM, os dublês são objetos e classes escritos à mão, sem `jest.fn`. O aviso do Node sobre `--experimental-vm-modules` continua.
+- **`tsx` e decorators.** Sem metadados de decorators no esbuild, o seed monta as dependências à mão.
+
+### Conflito de portas
+
+Na primeira tentativa, `npm run db:up` falhou com "Bind for 127.0.0.1:5432 failed: port is already allocated". A 5432 e a 3000 do host estão ocupadas por contêineres de outro projeto (`financas-app-db-1` e `financas-app-web-1`, de `C:\Repos\financas-app`). Esses contêineres não foram parados nem alterados. A decisão, registrada em `.ai/tech-stack.md` e `.ai/architecture.md`, foi mudar o Norte para a API na 3100 e o banco na 5433 do host, com o web na 5173. Mudaram `docker-compose.yml` (`'5433:5432'`), `apps/api/.env.example` e o `.env` local (`DATABASE_URL` na 5433 e `PORT=3100`), `apps/web/.env.example` (`VITE_API_URL` na 3100), o padrão de `PORT` em `src/comum/ambiente.ts` e o README, que ganhou a tabela de portas. O contêiner parado `financas-dev-db` também declara a 5433, mas não está rodando; se ele subir, as duas portas entram em conflito de novo.
+
+### Definições que faltaram
+
+1. Mensagens de validação. `standards.md` define o formato de `detalhes`, mas não os textos. Escrevi mensagens curtas em português em cada DTO.
+2. Status HTTP fora da tabela de erros (por exemplo 405 e 413). Viram `ENTRADA_INVALIDA` com 400.
+3. Usuários criados pelo cadastro somem no `db:seed` e no `db:reset`. A especificação não diz se o seed preserva dados do usuário; como `db:reset` recria tudo, o seed faz o mesmo.
+
 ## Pendências para as próximas etapas
 
-- A etapa 4 precisa criar `prisma.config.ts` e o `schema.prisma`. Antes, consultar a documentação do Prisma 7 sobre o adapter e a configuração, porque o `db:migrate` e o `db:reset` dependem disso.
+- Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.
 - O modo demonstração (etapa 8) precisa gerar `public/mockServiceWorker.js` com o MSW 3.
 - Os avisos do Node sobre `--experimental-vm-modules` no Jest continuarão até a API deixar o Jest ou o Node tornar o recurso estável.

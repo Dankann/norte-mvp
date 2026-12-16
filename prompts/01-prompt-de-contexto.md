@@ -60,7 +60,7 @@ outros agentes de código vão ler antes de implementar qualquer coisa.
 - Fonte Inter pelo pacote @fontsource-variable/inter, servida junto com o
   site. Nenhuma dependência de serviço externo em tempo de execução.
 - Ambiente local: Docker Compose com um único serviço, db. A API e o frontend
-  rodam com npm. Portas: API 3000, web 5173, banco 5432.
+  rodam com npm. Portas: API 3100, web 5173, banco 5433 no host (5432 dentro do contêiner).
 - Swagger em /api/docs, ligado só quando NODE_ENV não é production.
 - Um workflow do GitHub Actions roda lint e testes e publica o build do modo
   demonstração no GitHub Pages.

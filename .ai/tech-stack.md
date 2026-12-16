@@ -130,7 +130,7 @@ npm run db:seed
 npm run dev
 ```
 
-Depois disso a API responde em `http://localhost:3000/api/v1`, o Swagger em `http://localhost:3000/api/docs` e o web em `http://localhost:5173`.
+Depois disso a API responde em `http://localhost:3100/api/v1`, o Swagger em `http://localhost:3100/api/docs` e o web em `http://localhost:5173`.
 
 O modo demonstração não precisa de banco nem de API: `npm install` e `npm run dev:demo`.
 
@@ -144,9 +144,9 @@ Cada app tem um `.env.example` versionado. O `.env` real não é versionado.
 
 | Variável | Valor local | Uso |
 |---|---|---|
-| `DATABASE_URL` | `postgresql://norte:norte@localhost:5432/norte` | Conexão do Prisma |
+| `DATABASE_URL` | `postgresql://norte:norte@localhost:5433/norte` | Conexão do Prisma |
 | `JWT_SECRET` | um texto qualquer no ambiente local | Assinatura do JWT |
-| `PORT` | `3000` | Porta da API |
+| `PORT` | `3100` | Porta da API |
 | `NODE_ENV` | `development` | O Swagger liga quando o valor não é `production` |
 | `CORS_ORIGEM` | `http://localhost:5173` | Origem do web aceita pela API |
 
@@ -155,7 +155,7 @@ Cada app tem um `.env.example` versionado. O `.env` real não é versionado.
 | Variável | Valor local | Uso |
 |---|---|---|
 | `VITE_MODO` | `completo` ou `demo` | Escolhe o modo de execução. `demo` liga o MSW, o roteador por hash e o `base` relativo |
-| `VITE_API_URL` | `http://localhost:3000/api/v1` | Endereço da API no modo completo |
+| `VITE_API_URL` | `http://localhost:3100/api/v1` | Endereço da API no modo completo |
 
 O usuário `norte`, a senha `norte` e o banco `norte` valem só para o ambiente local. O fuso `America/Sao_Paulo` é fixo no código de `datas.ts` e no agendador, e não vem de variável de ambiente.
 
@@ -163,9 +163,9 @@ O usuário `norte`, a senha `norte` e o banco `norte` valem só para o ambiente 
 
 | Serviço | Porta |
 |---|---|
-| API | 3000 |
+| API | 3100 |
 | Web (Vite) | 5173 |
-| Banco (PostgreSQL) | 5432 |
+| Banco (PostgreSQL) | 5433 no host, mapeada para a 5432 do contêiner |
 
 ## Integração contínua
 

@@ -39,4 +39,12 @@ npm run build:demo   build estático do modo demonstração
 
 Os pacotes `@norte/domain` e `@norte/fixtures` são compilados para `dist`. Os scripts `dev`, `build`, `typecheck` e `test` já compilam os pacotes antes. Depois de mexer neles, rode `npm run build:packages` para o que roda fora desses scripts.
 
-As migrações, o seed e as rotas da API chegam nas etapas seguintes, e as variáveis de ambiente de cada app estão em `.env.example`. Copie o arquivo para `.env` antes de rodar.
+As variáveis de ambiente de cada app estão em `.env.example`. Copie o arquivo para `.env` antes de rodar.
+
+## Portas
+
+| Serviço                                 | Porta                                          |
+| --------------------------------------- | ---------------------------------------------- |
+| API (`/api/v1`, Swagger em `/api/docs`) | 3100                                           |
+| Web (Vite)                              | 5173                                           |
+| Banco (PostgreSQL)                      | 5433 no host, mapeada para a 5432 do contêiner |

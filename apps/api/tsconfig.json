@@ -11,5 +11,5 @@
     "noEmit": true,
     "types": ["node", "jest"]
   },
-  "include": ["src", "prisma"]
+  "include": ["src", "prisma", "prisma.config.ts"]
 }

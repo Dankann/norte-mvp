@@ -210,7 +210,7 @@ Consequência para a IA: a ordem das remoções fica explícita no código e cob
 
 Status: aceito.
 
-Decisão: o Docker Compose tem um único serviço, `db`. A API e o frontend rodam com npm, nas portas 3000 e 5173; o banco na 5432. O Swagger fica em `/api/docs` e liga só quando `NODE_ENV` não é `production`. Um workflow do GitHub Actions roda lint e testes em push e em pull request, e publica o build do modo demonstração no GitHub Pages em push para `main`. O site não depende de serviço externo em tempo de execução, e a fonte Inter é servida junto com ele.
+Decisão: o Docker Compose tem um único serviço, `db`. A API e o frontend rodam com npm, nas portas 3100 e 5173; o banco na 5433. O Swagger fica em `/api/docs` e liga só quando `NODE_ENV` não é `production`. Um workflow do GitHub Actions roda lint e testes em push e em pull request, e publica o build do modo demonstração no GitHub Pages em push para `main`. O site não depende de serviço externo em tempo de execução, e a fonte Inter é servida junto com ele.
 
 Contexto: o trabalho da disciplina roda localmente, e a banca vê só o modo demonstração.
 

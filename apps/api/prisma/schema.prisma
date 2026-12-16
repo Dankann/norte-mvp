@@ -1,0 +1,334 @@
+// Modelo de docs/arquitetura/norte.dbml com os acréscimos de .ai/architecture.md.
+// Sem onDelete: Cascade (ADR-13): as remoções em cascata ficam nos services. As relações opcionais
+// usam Restrict para que o banco também não anule chaves por conta própria.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PapelSistema {
+  USUARIO
+  ADMIN
+
+  @@map("papel_sistema")
+}
+
+enum StatusUsuario {
+  ATIVO
+  BLOQUEADO
+
+  @@map("status_usuario")
+}
+
+enum Plano {
+  FREE
+  NORTE_PLUS
+
+  @@map("plano")
+}
+
+enum PapelEspaco {
+  TITULAR
+  SEGUNDO_TITULAR
+
+  @@map("papel_espaco")
+}
+
+enum StatusConvite {
+  PENDENTE
+  ACEITO
+  EXPIRADO
+
+  @@map("status_convite")
+}
+
+enum TipoInstituicao {
+  BANCO
+  CARTEIRA
+  CORRETORA
+
+  @@map("tipo_instituicao")
+}
+
+enum StatusConexao {
+  ATIVA
+  REVOGADA
+  EXPIRADA
+
+  @@map("status_conexao")
+}
+
+enum TipoConta {
+  CORRENTE
+  POUPANCA
+  CARTAO
+  INVESTIMENTO
+
+  @@map("tipo_conta")
+}
+
+enum TipoTransacao {
+  ENTRADA
+  SAIDA
+
+  @@map("tipo_transacao")
+}
+
+enum StatusFatura {
+  ABERTA
+  FECHADA
+  PAGA
+
+  @@map("status_fatura")
+}
+
+enum TipoAlerta {
+  FATURA
+  ENVELOPE
+  VENCIMENTO
+
+  @@map("tipo_alerta")
+}
+
+model Usuario {
+  id           String        @id @default(uuid()) @db.Uuid
+  nome         String        @db.VarChar
+  email        String        @unique @db.VarChar
+  senhaHash    String        @map("senha_hash") @db.VarChar
+  papelSistema PapelSistema  @default(USUARIO) @map("papel_sistema")
+  status       StatusUsuario @default(ATIVO)
+  criadoEm     DateTime      @default(now()) @map("criado_em")
+
+  membro     MembroEspaco?
+  conexoes   Conexao[]
+  auditorias RegistroAuditoria[]
+
+  @@map("usuario")
+}
+
+model Espaco {
+  id       String   @id @default(uuid()) @db.Uuid
+  nome     String   @db.VarChar
+  plano    Plano    @default(FREE)
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  membros      MembroEspaco[]
+  convites     Convite[]
+  conexoes     Conexao[]
+  recorrencias Recorrencia[]
+  envelopes    Envelope[]
+  alertas      Alerta[]
+  auditorias   RegistroAuditoria[]
+
+  @@map("espaco")
+}
+
+model MembroEspaco {
+  espacoId  String      @map("espaco_id") @db.Uuid
+  usuarioId String      @unique @map("usuario_id") @db.Uuid
+  papel     PapelEspaco
+
+  espaco  Espaco  @relation(fields: [espacoId], references: [id])
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@id([espacoId, usuarioId])
+  @@map("membro_espaco")
+}
+
+model Convite {
+  id       String        @id @default(uuid()) @db.Uuid
+  espacoId String        @map("espaco_id") @db.Uuid
+  email    String        @db.VarChar
+  token    String        @unique @db.VarChar
+  status   StatusConvite @default(PENDENTE)
+  expiraEm DateTime      @map("expira_em")
+
+  espaco Espaco @relation(fields: [espacoId], references: [id])
+
+  @@map("convite")
+}
+
+model Instituicao {
+  id    String          @id @default(uuid()) @db.Uuid
+  nome  String          @db.VarChar
+  tipo  TipoInstituicao
+  ativa Boolean         @default(true)
+
+  conexoes Conexao[]
+
+  @@map("instituicao")
+}
+
+model Conexao {
+  id            String        @id @default(uuid()) @db.Uuid
+  espacoId      String        @map("espaco_id") @db.Uuid
+  /// Quem deu o consentimento.
+  usuarioId     String        @map("usuario_id") @db.Uuid
+  instituicaoId String        @map("instituicao_id") @db.Uuid
+  /// Lista separada por vírgula, na ordem CONTAS,CARTOES,INVESTIMENTOS.
+  escopos       String        @db.VarChar
+  status        StatusConexao @default(ATIVA)
+  /// O dia deste instante em São Paulo é a referência das datas da carga; a renovação não o altera.
+  consentidoEm  DateTime      @map("consentido_em")
+  expiraEm      DateTime      @map("expira_em")
+  ultimaSincEm  DateTime?     @map("ultima_sinc_em")
+
+  espaco      Espaco      @relation(fields: [espacoId], references: [id])
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
+  instituicao Instituicao @relation(fields: [instituicaoId], references: [id])
+  contas      Conta[]
+
+  @@map("conexao")
+}
+
+model Conta {
+  id            String    @id @default(uuid()) @db.Uuid
+  conexaoId     String    @map("conexao_id") @db.Uuid
+  tipo          TipoConta
+  apelido       String    @db.VarChar
+  /// Em conta CARTAO guarda o valor da fatura aberta.
+  saldo         Decimal   @db.Decimal(14, 2)
+  /// Só para CARTAO.
+  limite        Decimal?  @db.Decimal(14, 2)
+  diaFechamento Int?      @map("dia_fechamento")
+  diaVencimento Int?      @map("dia_vencimento")
+
+  conexao      Conexao       @relation(fields: [conexaoId], references: [id])
+  faturas      Fatura[]
+  transacoes   Transacao[]
+  recorrencias Recorrencia[]
+
+  @@map("conta")
+}
+
+model Fatura {
+  id           String       @id @default(uuid()) @db.Uuid
+  contaId      String       @map("conta_id") @db.Uuid
+  fechamento   DateTime     @db.Date
+  vencimento   DateTime     @db.Date
+  valorParcial Decimal      @map("valor_parcial") @db.Decimal(14, 2)
+  status       StatusFatura @default(ABERTA)
+
+  conta      Conta       @relation(fields: [contaId], references: [id])
+  transacoes Transacao[]
+
+  @@map("fatura")
+}
+
+model Categoria {
+  id   String @id @default(uuid()) @db.Uuid
+  nome String @unique @db.VarChar
+
+  transacoes Transacao[]
+  regras     RegraCategorizacao[]
+  envelopes  Envelope[]
+
+  @@map("categoria")
+}
+
+model Transacao {
+  id              String        @id @default(uuid()) @db.Uuid
+  contaId         String        @map("conta_id") @db.Uuid
+  categoriaId     String?       @map("categoria_id") @db.Uuid
+  faturaId        String?       @map("fatura_id") @db.Uuid
+  data            DateTime      @db.Date
+  descricao       String        @db.VarChar
+  /// Sempre positivo; o sentido vem de tipo.
+  valor           Decimal       @db.Decimal(14, 2)
+  tipo            TipoTransacao
+  parcelaAtual    Int?          @map("parcela_atual")
+  parcelasTotal   Int?          @map("parcelas_total")
+  /// Categoria definida pelo usuário não é sobrescrita.
+  categoriaManual Boolean       @default(false) @map("categoria_manual")
+  /// Igual em todas as parcelas de uma compra.
+  compraId        String?       @map("compra_id") @db.Uuid
+  idExterno       String        @map("id_externo") @db.VarChar
+
+  conta     Conta      @relation(fields: [contaId], references: [id])
+  categoria Categoria? @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  fatura    Fatura?    @relation(fields: [faturaId], references: [id], onDelete: Restrict)
+
+  @@unique([contaId, idExterno])
+  @@index([contaId, data])
+  @@map("transacao")
+}
+
+model RegraCategorizacao {
+  id              String @id @default(uuid()) @db.Uuid
+  categoriaId     String @map("categoria_id") @db.Uuid
+  padraoDescricao String @map("padrao_descricao") @db.VarChar
+  /// Entre duas regras que casam, vence a de menor ordem.
+  ordem           Int
+
+  categoria Categoria @relation(fields: [categoriaId], references: [id])
+
+  @@map("regra_categorizacao")
+}
+
+model Recorrencia {
+  id            String  @id @default(uuid()) @db.Uuid
+  espacoId      String  @map("espaco_id") @db.Uuid
+  contaId       String  @map("conta_id") @db.Uuid
+  descricao     String  @db.VarChar
+  valorEstimado Decimal @map("valor_estimado") @db.Decimal(14, 2)
+  diaPrevisto   Int     @map("dia_previsto")
+
+  espaco Espaco @relation(fields: [espacoId], references: [id])
+  conta  Conta  @relation(fields: [contaId], references: [id])
+
+  @@map("recorrencia")
+}
+
+model Envelope {
+  id          String  @id @default(uuid()) @db.Uuid
+  espacoId    String  @map("espaco_id") @db.Uuid
+  categoriaId String  @map("categoria_id") @db.Uuid
+  /// AAAA-MM
+  mes         String  @db.Char(7)
+  limite      Decimal @db.Decimal(14, 2)
+
+  espaco    Espaco    @relation(fields: [espacoId], references: [id])
+  categoria Categoria @relation(fields: [categoriaId], references: [id])
+
+  @@unique([espacoId, categoriaId, mes])
+  @@map("envelope")
+}
+
+model Alerta {
+  id       String     @id @default(uuid()) @db.Uuid
+  espacoId String     @map("espaco_id") @db.Uuid
+  tipo     TipoAlerta
+  /// ENVELOPE:<envelopeId>:<AAAA-MM>:<faixa>, FATURA:<faturaId> ou VENCIMENTO:<faturaId>.
+  chave    String     @db.VarChar
+  mensagem String     @db.VarChar
+  lido     Boolean    @default(false)
+  criadoEm DateTime   @default(now()) @map("criado_em")
+
+  espaco Espaco @relation(fields: [espacoId], references: [id])
+
+  @@unique([espacoId, chave])
+  @@map("alerta")
+}
+
+model RegistroAuditoria {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// Fica nulo quando o usuário é excluído (R15).
+  usuarioId String?  @map("usuario_id") @db.Uuid
+  espacoId  String?  @map("espaco_id") @db.Uuid
+  acao      String   @db.VarChar
+  detalhe   String?  @db.VarChar
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  espaco  Espaco?  @relation(fields: [espacoId], references: [id], onDelete: Restrict)
+
+  @@map("registro_auditoria")
+}
