@@ -6,13 +6,23 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { CHAVE_ACESSO, CHAVE_ROTA_PUBLICA, type Acesso } from './acesso.js';
+import { CHAVE_ACESSO, CHAVE_ROTA_PUBLICA, type Acesso, type RotaPublica } from './acesso.js';
 import { DominioException } from './dominio.exception.js';
 import { PapelGuard } from './papel.guard.js';
 import type { MembroContexto, RequisicaoAutenticada, UsuarioContexto } from './usuario-contexto.js';
 
-/** Dispensa o `JwtGuard`: cadastro, login e aceite de convite de quem não tem conta. */
-export const Publica = () => SetMetadata(CHAVE_ROTA_PUBLICA, true);
+/** Dispensa o `JwtGuard`: cadastro e login. */
+export const Publica = () => SetMetadata(CHAVE_ROTA_PUBLICA, 'SEM_TOKEN' satisfies RotaPublica);
+
+/**
+ * Aceite de convite: quem não tem conta chama sem token; quem tem envia o próprio token, que o
+ * `JwtGuard` confere. Use com `@UsuarioOpcional()`.
+ */
+export const PublicaComTokenOpcional = () =>
+  applyDecorators(
+    SetMetadata(CHAVE_ROTA_PUBLICA, 'TOKEN_OPCIONAL' satisfies RotaPublica),
+    ApiBearerAuth(),
+  );
 
 function exigirAcesso(acesso: Acesso) {
   return applyDecorators(SetMetadata(CHAVE_ACESSO, acesso), UseGuards(PapelGuard), ApiBearerAuth());
@@ -38,6 +48,12 @@ function lerUsuario(contexto: ExecutionContext): UsuarioContexto {
 /** O usuário autenticado, com o papel no espaço lido do banco. */
 export const UsuarioAtual = createParamDecorator(
   (_dado: unknown, contexto: ExecutionContext): UsuarioContexto => lerUsuario(contexto),
+);
+
+/** O usuário autenticado, ou nulo quando a rota `@PublicaComTokenOpcional()` veio sem token. */
+export const UsuarioOpcional = createParamDecorator(
+  (_dado: unknown, contexto: ExecutionContext): UsuarioContexto | null =>
+    contexto.switchToHttp().getRequest<RequisicaoAutenticada>().usuario ?? null,
 );
 
 /** O membro e o espaço dele, em rotas com `@RotaFinanceira()` ou `@SoTitular()`. */

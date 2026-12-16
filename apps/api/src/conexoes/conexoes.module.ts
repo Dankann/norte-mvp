@@ -3,7 +3,7 @@ import { AlertasModule } from '../alertas/alertas.module.js';
 import { CatalogoModule } from '../catalogo/catalogo.module.js';
 import { ComprometidoModule } from '../comprometido/comprometido.module.js';
 import { ContasModule } from '../contas/contas.module.js';
-import { EspacoModule } from '../espaco/espaco.module.js';
+import { EspacoRepository } from '../espaco/espaco.repository.js';
 import { FonteDadosModule } from '../fonte-dados/fonte-dados.module.js';
 import { PrivacidadeModule } from '../privacidade/privacidade.module.js';
 import { TransacoesModule } from '../transacoes/transacoes.module.js';
@@ -17,13 +17,13 @@ import { ConexaoService } from './conexao.service.js';
     CatalogoModule,
     ComprometidoModule,
     ContasModule,
-    EspacoModule,
     FonteDadosModule,
     PrivacidadeModule,
     TransacoesModule,
   ],
   controllers: [ConexaoController],
-  providers: [ConexaoRepository, ConexaoService],
+  // O `EspacoModule` importa este módulo; o repository do plano entra aqui direto, sem ciclo.
+  providers: [ConexaoRepository, ConexaoService, EspacoRepository],
   exports: [ConexaoRepository, ConexaoService],
 })
 export class ConexoesModule {}

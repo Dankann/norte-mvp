@@ -449,6 +449,10 @@ Não encontrei falta que pedisse código novo nesta parte.
 
 A sessão que escreveu esta metade foi interrompida duas vezes: o código ficou commitado, mas o aceite por HTTP e este registro ficaram para a sessão seguinte.
 
+## Etapa 5, segunda metade
+
+Em andamento. Código das rotas de espaço, convites, privacidade, administração e do agendador escrito e compilando; testes dos services e aceite por HTTP ainda por fazer.
+
 ## Pendências para as próximas etapas
 
 - Etapa 4: o usuário roda `npm run db:reset` no terminal, porque o Prisma não aceita `migrate reset` vindo de um agente sem consentimento explícito.

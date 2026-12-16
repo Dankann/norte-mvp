@@ -72,8 +72,8 @@ export interface NovaConexao {
 export class ConexaoRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listar(espacoId: string): Promise<ConexaoResposta[]> {
-    const conexoes = await this.prisma.conexao.findMany({
+  async listar(espacoId: string, cliente: ClienteBanco = this.prisma): Promise<ConexaoResposta[]> {
+    const conexoes = await cliente.conexao.findMany({
       where: { espacoId },
       select: SELECAO_CONEXAO,
     });
@@ -86,6 +86,20 @@ export class ConexaoRepository {
       select: SELECAO_CONEXAO,
     });
     return conexao ? converterConexao(conexao) : null;
+  }
+
+  /**
+   * Conexões consentidas por um usuário, em qualquer espaço. Só a exclusão de conta (R15) usa, para
+   * apagar também as que ficaram `REVOGADA` num espaço de onde ele foi removido.
+   */
+  listarConsentidasPorUsuario(
+    usuarioId: string,
+    cliente: ClienteBanco,
+  ): Promise<{ id: string; espacoId: string }[]> {
+    return cliente.conexao.findMany({
+      where: { usuarioId },
+      select: { id: true, espacoId: true },
+    });
   }
 
   /** Conexão nova com tudo o que a fonte de dados entregou, já com ids e categorias. */

@@ -62,7 +62,13 @@ export type ResultadoAceiteConvite =
  */
 export function avaliarAceiteConvite(entrada: {
   convite: { status: StatusConvite; email: string };
-  solicitante: { email: string; unicoMembroDoEspaco: boolean; temConexaoAtiva: boolean } | null;
+  solicitante: {
+    email: string;
+    unicoMembroDoEspaco: boolean;
+    temConexaoAtiva: boolean;
+    /** Quem aceita já está no espaço do convite: aceitar apagaria o próprio espaço. */
+    membroDoEspacoDoConvite: boolean;
+  } | null;
   emailDoConviteJaCadastrado: boolean;
 }): ResultadoAceiteConvite {
   if (entrada.convite.status !== 'PENDENTE') {
@@ -80,6 +86,9 @@ export function avaliarAceiteConvite(entrada: {
   }
   if (normalizarEmail(solicitante.email) !== normalizarEmail(entrada.convite.email)) {
     return { recusa: recusar('SEM_PERMISSAO', 'O convite é para outro e-mail.') };
+  }
+  if (solicitante.membroDoEspacoDoConvite) {
+    return { recusa: recusar('CONFLITO', 'Você já é membro deste espaço.') };
   }
   if (!solicitante.unicoMembroDoEspaco || solicitante.temConexaoAtiva) {
     return {

@@ -98,6 +98,7 @@ describe('R3: POST /convites/{token}/aceitar', () => {
     email: 'leticia@norte.example',
     unicoMembroDoEspaco: true,
     temConexaoAtiva: false,
+    membroDoEspacoDoConvite: false,
   };
 
   it('convite EXPIRADO ou ACEITO: CONFLITO', () => {
@@ -163,6 +164,16 @@ describe('R3: POST /convites/{token}/aceitar', () => {
         emailDoConviteJaCadastrado: true,
       }),
     ).toMatchObject({ recusa: { codigo: 'SEM_PERMISSAO' } });
+  });
+
+  it('quem ja e membro do espaco do convite: CONFLITO, para nao apagar o proprio espaco', () => {
+    expect(
+      avaliarAceiteConvite({
+        convite,
+        solicitante: { ...solicitante, membroDoEspacoDoConvite: true },
+        emailDoConviteJaCadastrado: true,
+      }),
+    ).toMatchObject({ recusa: { codigo: 'CONFLITO' } });
   });
 
   it('compara o e-mail sem diferenciar caixa', () => {

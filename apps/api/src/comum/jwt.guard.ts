@@ -10,7 +10,7 @@ import {
   type TokenPayload,
 } from '@norte/domain';
 import { UsuarioRepository } from '../auth/usuario.repository.js';
-import { CHAVE_ROTA_PUBLICA } from './acesso.js';
+import { CHAVE_ROTA_PUBLICA, type RotaPublica } from './acesso.js';
 import { DominioException, lancarSeRecusado } from './dominio.exception.js';
 import type { RequisicaoAutenticada } from './usuario-contexto.js';
 
@@ -56,14 +56,17 @@ export class JwtGuard implements CanActivate {
   ) {}
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
-    const publica = this.reflector.getAllAndOverride<boolean | undefined>(CHAVE_ROTA_PUBLICA, [
+    const publica = this.reflector.getAllAndOverride<RotaPublica | undefined>(CHAVE_ROTA_PUBLICA, [
       contexto.getHandler(),
       contexto.getClass(),
     ]);
-    if (publica) {
+    if (publica === 'SEM_TOKEN') {
       return true;
     }
     const requisicao = contexto.switchToHttp().getRequest<RequisicaoAutenticada>();
+    if (publica === 'TOKEN_OPCIONAL' && requisicao.headers.authorization === undefined) {
+      return true;
+    }
     const payload = await this.verificarToken(requisicao.headers.authorization);
     const sessao = await this.usuarios.buscarSessao(payload.sub);
     if (!sessao) {

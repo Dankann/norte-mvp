@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { TokenPayload } from '@norte/domain';
 import type { SessaoUsuario, UsuarioRepository } from '../auth/usuario.repository.js';
-import { Publica } from './acesso.decorator.js';
+import { Publica, PublicaComTokenOpcional } from './acesso.decorator.js';
 import { JwtGuard } from './jwt.guard.js';
 import type { RequisicaoAutenticada } from './usuario-contexto.js';
 
@@ -16,6 +16,9 @@ class ControladorDeTeste {
   publica(): void {}
 
   privada(): void {}
+
+  @PublicaComTokenOpcional()
+  tokenOpcional(): void {}
 }
 
 function criarContexto(requisicao: RequisicaoAutenticada, rota: keyof ControladorDeTeste) {
@@ -157,5 +160,45 @@ describe('JwtGuard', () => {
     });
     sessoes.set('admin', { status: 'BLOQUEADO', papelSistema: 'ADMIN', membro: null });
     await expect(autenticar(token)).rejects.toMatchObject({ codigo: 'NAO_AUTENTICADO' });
+  });
+
+  it('o token antigo do segundo titular removido responde 401, porque ele ganhou outro espaço', async () => {
+    const token = await jwt.signAsync({
+      sub: 'leticia',
+      espacoId: ESPACO_A,
+      papelEspaco: 'SEGUNDO_TITULAR',
+      papelSistema: 'USUARIO',
+    });
+    sessoes.set('leticia', {
+      status: 'ATIVO',
+      papelSistema: 'USUARIO',
+      membro: { espacoId: 'espaco-novo-da-leticia', papel: 'TITULAR' },
+    });
+    await expect(autenticar(token)).rejects.toMatchObject({ codigo: 'NAO_AUTENTICADO' });
+  });
+
+  describe('rota pública com token opcional (aceite de convite)', () => {
+    it('passa sem token e sem usuário', async () => {
+      await expect(autenticar(undefined, 'tokenOpcional')).resolves.toBeUndefined();
+    });
+
+    it('com token válido entrega o usuário lido do banco', async () => {
+      const token = await jwt.signAsync({ ...titularDoEspacoA });
+      sessoes.set('camila', {
+        status: 'ATIVO',
+        papelSistema: 'USUARIO',
+        membro: { espacoId: ESPACO_A, papel: 'TITULAR' },
+      });
+      await expect(autenticar(token, 'tokenOpcional')).resolves.toMatchObject({
+        usuarioId: 'camila',
+        espacoId: ESPACO_A,
+      });
+    });
+
+    it('com token inválido responde 401', async () => {
+      await expect(autenticar('nao-e-um-jwt', 'tokenOpcional')).rejects.toMatchObject({
+        codigo: 'NAO_AUTENTICADO',
+      });
+    });
   });
 });

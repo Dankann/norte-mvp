@@ -3,6 +3,7 @@ import type { MeResposta, PapelEspaco, PapelSistema, StatusUsuario } from '@nort
 import { Prisma } from '../generated/prisma/client.js';
 import { lerDataHora } from '../prisma/conversoes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { ClienteBanco } from '../prisma/transacao-banco.js';
 
 export interface MembroDoUsuario {
   espacoId: string;
@@ -26,6 +27,20 @@ export interface NovoUsuarioComEspaco {
   email: string;
   senhaHash: string;
   nomeEspaco: string;
+}
+
+/** Quem é o usuário, para o aceite de convite, a remoção de membro e a exclusão de conta. */
+export interface IdentidadeUsuario {
+  id: string;
+  nome: string;
+  email: string;
+  papelSistema: PapelSistema;
+}
+
+export interface NovoUsuario {
+  nome: string;
+  email: string;
+  senhaHash: string;
 }
 
 const SELECAO_MEMBRO = { select: { espacoId: true, papel: true } } as const;
@@ -53,6 +68,24 @@ export class UsuarioRepository {
         membro: SELECAO_MEMBRO,
       },
     });
+  }
+
+  buscarIdentidade(usuarioId: string): Promise<IdentidadeUsuario | null> {
+    return this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: { id: true, nome: true, email: true, papelSistema: true },
+    });
+  }
+
+  /** Usuário `USUARIO` sem espaço, criado no aceite de convite; quem chama cria o vínculo. */
+  async criar(novo: NovoUsuario, cliente: ClienteBanco): Promise<string> {
+    const { id } = await cliente.usuario.create({ data: novo, select: { id: true } });
+    return id;
+  }
+
+  /** R15, depois de apagados o vínculo, as conexões e a autoria da auditoria. */
+  async apagar(usuarioId: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.usuario.delete({ where: { id: usuarioId } });
   }
 
   async existeEmail(email: string): Promise<boolean> {

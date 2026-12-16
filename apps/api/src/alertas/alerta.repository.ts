@@ -70,6 +70,11 @@ export class AlertaRepository {
     await cliente.alerta.deleteMany({ where: { espacoId, chave: { in: [...chaves] } } });
   }
 
+  /** Todos os alertas do espaço, quando o espaço sai (aceite de convite e R15). */
+  async apagarDoEspaco(espacoId: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.alerta.deleteMany({ where: { espacoId } });
+  }
+
   /** Alertas `ENVELOPE` de um envelope apagado, de todas as faixas e meses (R10). */
   async apagarPorPrefixo(espacoId: string, prefixo: string, cliente: ClienteBanco): Promise<void> {
     await cliente.alerta.deleteMany({

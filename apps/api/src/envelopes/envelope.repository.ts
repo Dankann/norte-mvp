@@ -83,4 +83,8 @@ export class EnvelopeRepository {
   async apagar(espacoId: string, envelopeId: string, cliente: ClienteBanco): Promise<void> {
     await cliente.envelope.deleteMany({ where: { id: envelopeId, espacoId } });
   }
+
+  async apagarDoEspaco(espacoId: string, cliente: ClienteBanco): Promise<void> {
+    await cliente.envelope.deleteMany({ where: { espacoId } });
+  }
 }
